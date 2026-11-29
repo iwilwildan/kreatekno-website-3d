@@ -30,6 +30,10 @@ export function bootLock(limitMs: number, from = 0) {
   const unlock = () => {
     if (done) return;
     done = true;
+    // drop the global once used, so its closure does not keep the last Home world alive (perf audit T1); a newer
+    // lock (the next visit to Home) has already replaced it and stays
+    const w = window as Window & { __takeUnlock?: () => void };
+    if (w.__takeUnlock === unlock) delete w.__takeUnlock;
     root.removeAttribute("data-booting");
     for (const type of ["wheel", "touchmove", "keydown"]) removeEventListener(type, stop, o);
   };

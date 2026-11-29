@@ -14,6 +14,7 @@ import { buildMemberSliced, type CastMember, type MemberSpec } from "../cast/mem
 import { TimedWalk, turnStride, walkPose, type Stride, type WalkExtra } from "../cast/walk";
 import { WILDAN } from "../cast/wildan";
 import { Batch, createKit, G, mtx, type Kit } from "../core/kit";
+import { noteDFGLUT, releaseDFGLUT } from "../core/dfgLut";
 
 type Who = "heru" | "andi" | "wildan";
 type SpotName = "board" | "desk" | "arcade" | "water";
@@ -623,6 +624,7 @@ export async function mountOffice(
       disposed = true;
       cancelAnimationFrame(raf);
       io.disconnect();
+      noteDFGLUT(renderer, scene);
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVis);
       canvas.removeEventListener("pointermove", onMove);
@@ -638,6 +640,7 @@ export async function mountOffice(
       kit.dispose();
       env.dispose();
       renderer.dispose();
+      releaseDFGLUT();
       canvas.remove();
     },
   };
