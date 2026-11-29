@@ -173,6 +173,8 @@ export function HomeTake({
       disposed = false,
       abandoned = false,
       liveAt = 0,
+      // whether the take is on screen (IntersectionObserver below)
+      visible = true,
       lastQuads: Record<string, Quad | null> = {};
     let bootTimer: ReturnType<typeof setTimeout> | undefined;
     let hudTimer: ReturnType<typeof setInterval> | undefined;
@@ -375,6 +377,8 @@ export function HomeTake({
               clearTimeout(bootTimer);
               liveAt = performance.now();
               switchMode("live");
+              // live: the world draws only while the take is on screen (it booted off screen, see the observer)
+              world?.setRunning(visible);
               setLive(true);
               world?.jump(params.has("shot") && kq ? keyP(kq) : readP());
             },
@@ -435,7 +439,13 @@ export function HomeTake({
       cancelStart = () => cancelAnimationFrame(firstPaint);
     }
 
-    const io = new IntersectionObserver(([e]) => world?.setRunning(e.isIntersecting));
+    // Off screen the world stops drawing. While it boots it keeps drawing: the boot ends in frames (the warm-up's
+    // draw, onReady), so a visit that lands below the take (back to Home with the scroll restored near the footer)
+    // would wait on the loading bar until the stills took over.
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      world?.setRunning(visible || current === "boot");
+    });
     io.observe(el);
 
     return () => {

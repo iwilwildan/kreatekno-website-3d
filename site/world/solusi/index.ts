@@ -17,6 +17,7 @@ import {
 } from "../meja/kamera";
 import { buildSearchBoxes, type SearchBoxInput } from "./kotak";
 import { buildRakPass } from "../meja/rak";
+import { noteDFGLUT, releaseDFGLUT } from "../core/dfgLut";
 
 export type SolusiMode = "shop" | "cari" | "kartu";
 export type SolusiWorld = {
@@ -119,7 +120,9 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
   const size = () => {
     const phone = innerWidth <= 760;
     const dpr = Math.min(devicePixelRatio, phone ? 1.5 : 2);
-    if (canvas.width !== Math.round(innerWidth * dpr) || canvas.height !== Math.round(innerHeight * dpr)) {
+    // renderer.setSize floors width × pixel ratio: compare the same way, or odd widths at 1.5 (375, 393 px) never
+    // match and every drawn frame calls setSize, reallocating the canvas buffer (audit T4, 29 Nov)
+    if (canvas.width !== Math.floor(innerWidth * dpr) || canvas.height !== Math.floor(innerHeight * dpr)) {
       renderer.setPixelRatio(dpr);
       renderer.setSize(innerWidth, innerHeight, false);
       lastDpr = dpr;
@@ -496,6 +499,7 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
       disposed = true;
       cancelAnimationFrame(raf);
       cancelHoverClose();
+      noteDFGLUT(renderer, scene);
       if (resizeTimer) clearTimeout(resizeTimer);
       removeEventListener("resize", onResize);
       removeEventListener("scroll", onScroll);
@@ -512,6 +516,7 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
       tokoh.dispose();
       shop.dispose();
       renderer.dispose();
+      releaseDFGLUT();
       canvas.remove();
       delete (window as Window & { __solusi?: unknown }).__solusi;
     },

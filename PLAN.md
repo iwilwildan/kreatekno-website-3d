@@ -3313,3 +3313,57 @@ Cek di tiap bagian:
 - Atas permintaan user, semua server Next lokal proyek ini (3000, 3100, 3200, 3300, 3302, 3318–3324) dihentikan. Setelah itu `site-prod-3200` dinyalakan untuk QA.
 - Belum: build ulang dan cek visual setelah `.bj-req` diturunkan, QA S8 dan etalase (masih berjalan saat commit), tes di HP user.
 - Setelah push: QA S8 1.320/1.320 dan etalase 114/114 lulus. Build ulang, `bj1-qa.mjs` 140/140 di `site-prod-3300`, dan adegan 7 desktop dicek: pil "Sudah diputuskan Dina" tidak lagi menempel ke bubble AI. Belum: tes di HP user.
+
+### 2026-11-29 (Audit performa, loading, Lighthouse dan memori deploy Vercel; tanpa perubahan kode)
+
+- Permintaan dari sesi induk: audit `https://kreatekno-website-3d.vercel.app/` (commit 373d050) dengan chrome-devtools-mcp, lalu laporan. Keputusan user: chrome-devtools-mcp **1.13.0** dipasang di lingkup project (`.mcp.json`, belum di-commit) dengan `--isolated --no-usage-statistics --no-performance-crux --memoryDebugging=true` (library baru, disetujui 29 Nov untuk tool lokal). CrUX dimatikan. HP Fast 4G + CPU 4x untuk 11 halaman, Slow 4G hanya Home, desktop tanpa throttle, 3 run dengan median. Lighthouse 1 run per halaman per perangkat.
+- Laporan: [docs/PERF-AUDIT-2026-11.md](docs/PERF-AUDIT-2026-11.md). Alat baru (belum di-commit): `tools/perf-audit/vitals.mjs` (median Web Vitals lewat Playwright, preset throttle DevTools), `trace-breakdown.mjs`, `net-from-trace.mjs`. Hasil mentah di `tools/perf-audit/2026-11-29/` (trace, Lighthouse, heap ±250 MB), jangan di-commit.
+- Temuan utama:
+  - (1) **Memory leak:** setiap kembali ke Home lewat navigasi di dalam situs, dunia lama ±42 MB tertahan (+88,8 MB setelah 2 siklus tambahan Home ↔ Tonton). Penyebabnya listener `dispose` dari setiap `WebGLRenderer` tertinggal di tekstur bersama `DFG_LUT` milik three r186, ditambah `window.__takeUnlock`.
+  - (2) Home HP baru bisa di-scroll di 9,5 s (Slow 4G 12,5 s dari batas 15 s), dengan ±2,5 s main thread menunggu link shader di `render()` pertama walaupun sudah ada `compileAsync`.
+  - (3) Skrip Vercel Analytics 404 di semua halaman.
+  - (4) Toko Solusi menggambar terus saat diam, dan `setSize` dipanggil setiap frame di 375 px (`Math.round` lawan `Math.floor`).
+  - (5) LCP HP 0,99 sampai 1,67 s, desktop 0,33 sampai 0,54 s, CLS 0 di semua halaman. Lighthouse A11y 96 sampai 100, BP 96, SEO 92 (61 di halaman `noindex`).
+- Belum: perbaikan kode (sengaja, menunggu keputusan), cek di HP Android user (FPS, panas, memori lewat `chrome://inspect`), skor Lighthouse Performance (tidak tersedia lewat MCP), dan data lapangan.
+
+### 2026-11-29 (Perbaikan T1 audit performa: dunia 3D lama tertahan setelah pindah halaman; belum di-commit)
+
+- Permintaan dari sesi induk: perbaiki T1 di [audit performa](docs/PERF-AUDIT-2026-11.md). Penyebab dicek di kode three r186: `initTexture()` memasang listener `dispose` di setiap tekstur yang di-upload, dan `renderer.dispose()` tidak melepasnya. Tekstur bersama `DFG_LUT` (tingkat modul, tidak pernah di-dispose) jadi menahan semua renderer beserta scene-nya. three 0.187.0 (30 Okt 2026) sudah memperbaikinya lewat `textures.dispose()` di `renderer.dispose()`. Keputusan user: workaround di r186 (opsi A), tanpa upgrade.
+- Diubah: `world/core/dfgLut.ts` baru. `noteDFGLUT(renderer, scene)` di awal `dispose()` mencari LUT lewat uniform `dfgLUT` material PBR, dan `releaseDFGLUT()` setelah `renderer.dispose()` men-dispose LUT. Disimpan dalam Set karena heap build produksi sempat memuat dua LUT dengan prototipe berbeda. Dua baris ini dipasang di `dispose()` `world/index.ts`, `world/footer/office.ts`, `world/solusi/index.ts` dan `world/pustaka/index.ts` (`world/cast/lab.ts` alat dev, tidak diubah). `components/home/bootLock.ts`: `unlock()` menghapus `window.__takeUnlock` kalau isinya masih dirinya sendiri. `forceContextLoss()` tidak dipakai karena handler `webglcontextlost` Home bisa memicu fallback.
+- Dicek di build produksi lokal (`site-prod-3300`, HP 375×812, tanpa `?hud`, chrome-devtools-mcp). Snapshot di `tools/perf-audit/2026-11-29-t1/` (tidak di-commit):
+  - Langkah 4 audit persis (E1 → E3): **+0,73 MB** (sebelumnya +88,8 MB). Heap Tonton setelah GC 43 MB lalu 44 MB (sebelumnya 76 lalu 170 MB).
+  - Varian dengan Home live di setiap siklus (scroll ke atas sebelum pindah), setelah helper memakai Set (G1 → G3): **+1,16 MB**. Di G3 ada 1 `DFG_LUT` dengan 1 listener dan 1 WebGL context hidup (footer office). `__takeUnlock` tidak ada lagi di `window` setelah boot.
+  - Regresi: Home boot ke live di setiap kunjungan (ulang ±0,2 s), boot lock terpasang lalu dilepas, footer office tampil setelah LUT di-dispose berkali-kali, toko `/solusi` dan Pustaka `/artikel` tampil lewat navigasi di dalam situs. Kembali ke Home dari Pustaka menyisakan 1 WebGL context. Galat konsol hanya 404 Vercel Analytics (T3). Typecheck, ESLint dan Prettier lulus.
+- Temuan lain (tidak diperbaiki, sudah ada di deploy 373d050): `router.back()` ke Home memulihkan scroll di dekat footer (±32.400 px di HP), lalu boot tertahan di `boot` dan jatuh ke `stills` di ±13 s. Akibatnya Home tidak pernah live setelah kembali dari halaman lain kalau sebelumnya di-scroll sampai bawah.
+- Belum: tes memori di HP Android user (`chrome://inspect`), commit.
+
+### 2026-11-29 (Investigasi: Home tidak live setelah `router.back()` dari halaman lain dengan scroll di footer; tanpa perubahan kode)
+
+- Permintaan dari sesi induk: cari penyebab temuan di entri T1. Diukur di build produksi lokal (`site-prod-3300`, port 3301 karena 3300 terpakai), HP 375×812, Playwright per 0,5 s: Home live → scroll sampai footer (scrollY 32.426) → `router.push("/solusi/order-grup")` → `router.back()`.
+- Hasil: scroll dipulihkan di 32.426, take di luar layar (`bottom` −230 px), IntersectionObserver take melapor `false`. Semua langkah boot selesai dalam ±1,4 s (`world:sets` sampai `world:hands`), tetapi `compile`, `blur`, `draw` dan `take:live` tidak pernah datang. Bar tertahan 59%, `data-booting` aktif, lalu `stills` di 15,2 s.
+- Penyebab: `HomeTake` memanggil `world.setRunning(false)` saat take tidak terlihat. Di `frame()` (`world/index.ts`) gerbang `if (!needsRender || !running) return` ada sebelum `drawWarm` (penutup `warm()`) dan sebelum `onReady`. `warm()` pertama menunggu `drawWarm`, `warm(true)` terantai di belakangnya, jadi boot tidak bisa selesai selama take di luar layar. Sementara itu boot lock menahan wheel dan sentuhan, sehingga pengunjung juga tidak bisa scroll ke atas untuk membukanya. Dunia tidak menunggu set di posisi akhir.
+- Bukti: varian `scrollTo(0,0)` di detik 2,5 → live di 3,0 s. Varian simulasi (IO dianggap terlihat selama `boot`) → live di 2,7 s dengan scroll tetap di footer.
+- Usulan (belum diimplementasi, menunggu konfirmasi): di `HomeTake.tsx` saja, `setRunning(visible || current === "boot")`, lalu `setRunning(visible)` di `onReady`. `world/index.ts` tidak disentuh.
+- Belum: implementasi, cek scroll ke atas dari footer setelah live (set ujung take), desktop dan tablet.
+
+### 2026-11-29 (Perbaikan: Home live setelah `router.back()` dengan scroll di footer; belum di-commit)
+
+- Disetujui user: usulan dari entri investigasi di atas. Diubah hanya `components/home/HomeTake.tsx`: IntersectionObserver menyimpan `visible` dan memanggil `setRunning(visible || current === "boot")`, lalu `onReady` memanggil `setRunning(visible)`. `world/index.ts` dan perubahan T1 tidak disentuh.
+- Dicek di build produksi lokal (`site-prod-3300`, port 3301), urutan yang sama (live → footer → `/solusi/order-grup` → `router.back()`):
+  - HP 375×812: live di 3,1 s dan 2,5 s dengan scroll tetap 32.426 (sebelumnya `stills` di 15,2 s). Satu run pertama setelah build 13,8 s karena seluruh boot lambat (`world:sets` 2,9 s, biasanya 0,25 s). Setelah live, take menggambar 0 draw call dalam 2 s di footer (take di luar layar).
+  - Tablet 768×1024: live di 4,0 s. Desktop 1440×900: live di 3,6 s. Di dua viewport ini ujung take masih terlihat di atas footer (bottom 289 dan 175 px), jadi take memang menggambar.
+  - Visual HP: scroll dari footer ke ujung take menampilkan epilog K16, lalu naik ke kelas dengan copy TV benar.
+  - Regresi: kembali dengan scroll di atas, live di 2,0 s (HP) dan 1,8 s (desktop). Kunjungan pertama live di 4,7 s dan 3,8 s.
+  - Typecheck, ESLint dan Prettier lulus.
+- Belum: tes di HP Android user, commit.
+
+### 2026-11-29 (Audit T4: pembulatan ukuran kanvas di toko Solusi dan Pustaka; tanpa issue GitHub)
+
+- Permintaan user: kerjakan perbaikan bug T4 saja. Pembatasan render saat diam tidak dikerjakan, dan etalase tetap 3D (bukan HTML) atas saran yang disetujui user.
+- Diubah: `site/world/solusi/index.ts` dan `site/world/pustaka/index.ts`, fungsi `size()`. Perbandingan `canvas.width/height` sekarang memakai `Math.floor(inner × dpr)`, sama seperti `renderer.setSize`. Sebelumnya `Math.round` tidak pernah cocok di lebar ganjil dengan DPR 1,5 (375 dan 393 px), sehingga `setSize` dipanggil di setiap frame yang digambar.
+- Dicek (salinan `site/` di scratchpad dibangun dengan `npm ci` + `next build`, disajikan di port 3410 supaya `.next` server tes HP di 3300 dan 3301 tidak tertimpa; termasuk perubahan T1 dan stills yang belum di-commit). Hitungan diam 3 s dengan `tools/perf-audit/idle-draws.js`, deploy dibanding lokal:
+  - HP 375×812: `/solusi` turun dari 162 ke 0 `setSize` (fps idle tetap 27, draw call ±1.550). `/artikel` turun dari 702 ke 0 `setSize`, dari 702 ke 162 clear, dan dari 12.202 ke 2.754 draw call.
+  - Desktop 1440×900: `/solusi` 0 `setSize` dan toko tampil normal.
+  - Konsol hanya berisi 404 analytics lokal. Typecheck, ESLint dan Prettier lulus.
+  - Catatan audit T4 di `docs/PERF-AUDIT-2026-11.md` dikoreksi: di `/solusi` bug ini tidak memaksa render penuh.
+- Belum: tes di HP Android user, dan commit (bersama atau terpisah dari T1 dan stills sesuai keputusan user).

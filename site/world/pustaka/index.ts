@@ -20,6 +20,7 @@ import { buildRakPass, type RakOptions } from "../meja/rak";
 import { createTokoh } from "../meja/tokoh";
 import { buildPustaka } from "../sets/pustaka";
 import { buildDeskBooks, type DeskBookInput } from "./buku";
+import { noteDFGLUT, releaseDFGLUT } from "../core/dfgLut";
 
 export type PustakaMode = "shop" | "tanya";
 export type PustakaWorld = {
@@ -151,7 +152,9 @@ export function mountPustakaWorld(
   const size = () => {
     const phone = innerWidth <= 760;
     const dpr = Math.min(devicePixelRatio, phone ? 1.5 : 2);
-    if (canvas.width !== Math.round(innerWidth * dpr) || canvas.height !== Math.round(innerHeight * dpr)) {
+    // renderer.setSize floors width × pixel ratio: compare the same way, or odd widths at 1.5 (375, 393 px) never
+    // match and every drawn frame calls setSize, reallocating the canvas buffer (audit T4, 29 Nov)
+    if (canvas.width !== Math.floor(innerWidth * dpr) || canvas.height !== Math.floor(innerHeight * dpr)) {
       renderer.setPixelRatio(dpr);
       renderer.setSize(innerWidth, innerHeight, false);
       lastDpr = dpr;
@@ -581,6 +584,7 @@ export function mountPustakaWorld(
       disposed = true;
       cancelAnimationFrame(raf);
       cancelHoverClose();
+      noteDFGLUT(renderer, scene);
       if (resizeTimer) clearTimeout(resizeTimer);
       removeEventListener("resize", onResize);
       removeEventListener("scroll", onScroll);
@@ -597,6 +601,7 @@ export function mountPustakaWorld(
       tokoh.dispose();
       desk.dispose();
       renderer.dispose();
+      releaseDFGLUT();
       canvas.remove();
       delete (window as Window & { __pustaka?: unknown }).__pustaka;
     },

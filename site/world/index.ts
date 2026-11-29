@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { applyAO, encodeMap, loadAO, type AoTarget } from "./core/ao";
 import { projectAnchor, quadVisible, rectAnchor, screenToBox, type Anchor, type Quad } from "./core/anchors";
 import { createKit, disposeTree, type Kit } from "./core/kit";
+import { noteDFGLUT, releaseDFGLUT } from "./core/dfgLut";
 import { createLight } from "./core/light";
 import { clamp01, ease, formatT, segmentStart, smoothstep } from "./core/segments";
 import { createWhipBlur } from "./core/whipBlur";
@@ -1905,6 +1906,7 @@ export async function mount(host: HTMLElement, opts: WorldOptions = {}) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      noteDFGLUT(renderer, scene);
       abort.abort();
       clearTimeout(rowPreloadTimer);
       for (const resolve of aoWaiters) resolve();
@@ -1925,6 +1927,7 @@ export async function mount(host: HTMLElement, opts: WorldOptions = {}) {
       for (const m of crew) m.dispose();
       for (const m of pair) m.dispose();
       renderer.dispose();
+      releaseDFGLUT();
       canvas.remove();
     },
   };
