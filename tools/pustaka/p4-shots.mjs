@@ -103,7 +103,7 @@ for (const [width, height] of VIEWPORTS) {
   await page.screenshot({ path: join(OUT, `${key}-ringkasan.png`) });
   await page.keyboard.press("Escape");
   // nothing matches: all books
-  await page.locator(".result-bar button").click();
+  await page.locator(".result-bar .search-again").click();
   await page.waitForFunction(() => !window.__pustaka.books.visible, null, {
     timeout: 20000,
   });

@@ -83,7 +83,7 @@ async function record(dir) {
     await page.locator(".receipt input").first().fill("dokumen");
     await page.locator(".receipt-submit").click();
     v.results = await watch(page, 2000);
-    await page.locator(".result-bar button").first().click();
+    await page.locator(".result-bar .search-again").first().click();
     v.again = await watch(page, 1200);
     await page.locator(".receipt input").first().fill("zzqqxxk");
     await page.locator(".receipt-submit").click();

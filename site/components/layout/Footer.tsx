@@ -14,17 +14,7 @@ const SOCIAL = [
 ] as const;
 
 /**
- * Kreatekno is an Odoo Official Partner. The logo is Odoo's own file in its own colours (not redrawn, at least
- * 20 px tall), on a white chip because its purple "o" is too dark on the footer's navy.
- */
-const PARTNER = { src: "/brand/partners/odoo-logo.png", alt: "Odoo", width: 625, height: 200 };
-
-/**
- * Site footer. Phones and tablets: logo, tagline, Odoo partner logo and the mini office, then the link columns.
- * Desktop (issue #38): two rows of text, logo and tagline beside the pages in a row, the Odoo partner logo under the
- * logo beside the contact line, then the mini office across the footer's container and the copyright.
- *
- * On Home it follows the night road of beat 16 (tahap 10), whose epilogue fades into its colour.
+ * The mini office follows the tagline on phones and tablets and spans the footer below the links on desktop.
  */
 export async function Footer() {
   const t = await getTranslations("footer");
@@ -38,7 +28,7 @@ export async function Footer() {
     <footer id="kontak" className="bg-navy-3 text-on-night-muted">
       <div className="mx-auto grid max-w-(--container-site) gap-10 px-6 pt-16 pb-10 text-[.9375rem] sm:grid-cols-2 lg:grid-cols-[17rem_minmax(0,1fr)_auto] lg:gap-x-12 lg:gap-y-9 xl:grid-cols-[19rem_minmax(0,1fr)_auto] xl:gap-x-16">
         <div className="grid content-start gap-3 lg:contents">
-          <div className="grid content-start gap-3 lg:col-start-1 lg:row-start-1">
+          <div className="grid content-start gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1">
             <Image
               src="/brand/kreatekno-logo-white.webp"
               alt="Kreatekno"
@@ -47,18 +37,6 @@ export async function Footer() {
               className="h-7 w-auto self-start"
             />
             <p>{t("tagline")}</p>
-          </div>
-          <div className="mt-3 lg:col-start-1 lg:row-start-2 lg:mt-0">
-            <h2 className={heading}>{t("partner")}</h2>
-            <span className="inline-flex rounded-xl bg-white px-4 py-2.5">
-              <Image
-                src={PARTNER.src}
-                alt={PARTNER.alt}
-                width={PARTNER.width}
-                height={PARTNER.height}
-                className="h-6 w-auto"
-              />
-            </span>
           </div>
           <FooterOffice />
         </div>

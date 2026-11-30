@@ -90,7 +90,7 @@ export const bookingJasaStory: BookingCerita = {
       {
         id: ids[9],
         rail: "Hasil",
-        eyebrow: "Hasil · angka contoh",
+        eyebrow: "Hasil simulasi",
         title: "Pelanggan mendapat jawaban saat itu, dan staf fokus ke permintaan khusus.",
         body: "Angka yang tampil adalah contoh sampai data klien boleh ditampilkan.",
       },
@@ -199,7 +199,7 @@ export const bookingJasaStory: BookingCerita = {
         proposal: "Cuci sofa + karpet",
         price: "Rp400.000",
       },
-      sample: "Contoh",
+      sample: "Simulasi",
     },
   },
   en: {
@@ -271,7 +271,7 @@ export const bookingJasaStory: BookingCerita = {
       {
         id: ids[9],
         rail: "Result",
-        eyebrow: "Result · sample figures",
+        eyebrow: "Simulation results",
         title: "Customers get answers right away, and the team focuses on special requests.",
         body: "The figures remain examples until client data is approved for display.",
       },
@@ -380,7 +380,7 @@ export const bookingJasaStory: BookingCerita = {
         proposal: "Sofa wash + rug",
         price: "Rp400,000",
       },
-      sample: "Sample",
+      sample: "Simulation",
     },
   },
 };

@@ -76,7 +76,7 @@ export const followupProspekStory: ProspekCerita = {
       {
         id: ids[7],
         rail: "Hasil",
-        eyebrow: "Hasil · angka contoh",
+        eyebrow: "Hasil simulasi",
         title: "Setiap pagi, staf tahu siapa yang perlu dihubungi.",
         body: "Angka yang tampil adalah contoh, karena sistem ini belum dipakai usaha properti.",
       },
@@ -145,7 +145,7 @@ export const followupProspekStory: ProspekCerita = {
         sent: "Terkirim dari nomor kantor",
       },
       update: { status: "Sudah disapa", last: "Hari ini", tag: "Rancangan" },
-      sample: "Contoh",
+      sample: "Simulasi",
     },
   },
   en: {
@@ -203,7 +203,7 @@ export const followupProspekStory: ProspekCerita = {
       {
         id: ids[7],
         rail: "Results",
-        eyebrow: "Results · sample figures",
+        eyebrow: "Simulation results",
         title: "Every morning, the team knows who to contact.",
         body: "The figures shown are samples, because no property sales team uses this system yet.",
       },
@@ -278,7 +278,7 @@ export const followupProspekStory: ProspekCerita = {
         sent: "Sent from the team number",
       },
       update: { status: "Contacted", last: "Today", tag: "Design" },
-      sample: "Sample",
+      sample: "Simulation",
     },
   },
 };

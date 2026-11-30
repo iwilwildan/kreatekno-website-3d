@@ -82,7 +82,7 @@ export const csKlinikStory: KlinikCerita = {
       {
         id: ids[8],
         rail: "Hasil",
-        eyebrow: "Hasil · angka contoh",
+        eyebrow: "Hasil simulasi",
         title: "Staf datang pagi, janji temu sudah tersusun.",
         body: "Angka yang tampil adalah contoh, karena sistem ini belum dipakai klinik.",
       },
@@ -163,7 +163,7 @@ export const csKlinikStory: KlinikCerita = {
         line: "Rina · gusi bengkak",
         tag: "Rancangan",
       },
-      sample: "Contoh",
+      sample: "Simulasi",
     },
   },
   en: {
@@ -228,7 +228,7 @@ export const csKlinikStory: KlinikCerita = {
       {
         id: ids[8],
         rail: "Results",
-        eyebrow: "Results · sample figures",
+        eyebrow: "Simulation results",
         title: "The admin arrives in the morning to a ready schedule.",
         body: "The figures shown are samples, because no clinic uses this system yet.",
       },
@@ -310,7 +310,7 @@ export const csKlinikStory: KlinikCerita = {
         line: "Rina · swollen gums",
         tag: "Design",
       },
-      sample: "Sample",
+      sample: "Simulation",
     },
   },
 };

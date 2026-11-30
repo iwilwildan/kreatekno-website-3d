@@ -96,6 +96,11 @@ type Bird = {
   /** Flight path along FLIGHT_DIR through `base`: s = 0 at the keyframe spot, wraps from sMax back to sMin. */
   sMin: number;
   sMax: number;
+  distance: number;
+  /** Keep the scroll-driven part of the flight stable when the K0 frame changes size. */
+  craneTravel?: number;
+  /** Encloses the body and both wings throughout a wingbeat, including the small vertical bob. */
+  radius: number;
 };
 
 export function buildSky(kit: Kit) {
@@ -259,7 +264,17 @@ export function buildSky(kit: Kit) {
       b.scale.setScalar(w / 2.0);
       b.rotation.set(0, -0.15, 0.32);
       grp.add(b);
-      birds[fmt].push({ g: b, wings, base: b.position.clone(), size: w, i, sMin: -w * 4, sMax: w * 4 });
+      birds[fmt].push({
+        g: b,
+        wings,
+        base: b.position.clone(),
+        size: w,
+        i,
+        sMin: -w * 4,
+        sMax: w * 4,
+        distance: 0,
+        radius: w * 1.1,
+      });
       pts.push(b.position);
     });
     bounds[fmt].setFromPoints(pts);
@@ -309,31 +324,43 @@ export function buildSky(kit: Kit) {
   };
 
   let speed = 0;
+  const frustum = new THREE.Frustum();
+  const pv = new THREE.Matrix4();
+  const birdSphere = new THREE.Sphere();
+  const wrapped = new THREE.Vector3();
+  const setFrustum = (camera: THREE.Camera) => {
+    pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(pv);
+  };
+  const inView = (position: THREE.Vector3, radius: number) =>
+    frustum.intersectsSphere(birdSphere.set(position, radius));
+
   /**
-   * Measures each pigeon's flight path in the K0 view (`camera` posed on the K0 hold, with the screen's aspect):
-   * where it leaves the frame on the right and where it must come back in on the left, both a little past the
-   * edge so the jump between them is never seen. Call after setFormat and on every resize.
+   * Clip each flight line against the K0 view, with room for the wings to clear the edges. A bird's starting
+   * point can be outside the view on a narrow screen. Resizing changes the limits and speed, but keeps its distance.
    */
   const setFlight = (camera: THREE.Camera) => {
-    const v = new THREE.Vector3();
-    const inFrame = (b: Bird, s: number) => {
-      v.copy(b.base).addScaledVector(FLIGHT_DIR, s).project(camera);
-      return Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 && v.z < 1;
-    };
+    setFrustum(camera);
     const pts: THREE.Vector3[] = [];
     let total = 0;
     for (const b of birds[fmtNow]) {
-      const step = b.size * 0.2,
-        margin = b.size * 1.2;
-      if (inFrame(b, 0)) {
-        let s = 0;
-        while (inFrame(b, s) && s < 400) s += step;
-        b.sMax = s + margin;
-        s = 0;
-        while (inFrame(b, s) && s > -400) s -= step;
-        b.sMin = s - margin;
+      let enter = -400;
+      let exit = 400;
+      for (const plane of frustum.planes) {
+        const along = plane.normal.dot(FLIGHT_DIR);
+        const clearance = plane.distanceToPoint(b.base) + b.radius + b.size * 0.2;
+        if (along > 1e-8) enter = Math.max(enter, -clearance / along);
+        else if (along < -1e-8) exit = Math.min(exit, -clearance / along);
+        else if (clearance < 0) {
+          exit = enter;
+          break;
+        }
       }
-      total += b.sMax - b.sMin;
+      b.sMin = enter < exit ? enter : -b.size * 4;
+      b.sMax = enter < exit ? exit : b.size * 4;
+      const span = b.sMax - b.sMin;
+      b.craneTravel ??= span * 0.9;
+      total += span;
       pts.push(b.base.clone().addScaledVector(FLIGHT_DIR, b.sMin), b.base.clone().addScaledVector(FLIGHT_DIR, b.sMax));
     }
     const n = birds[fmtNow].length;
@@ -346,13 +373,14 @@ export function buildSky(kit: Kit) {
   /**
    * The pigeons fly across the K0 frame to the right, leave it on the right and come back in on the left, over
    * and over: bursts of wingbeats with short glides between them, the body rising on each downstroke.
-   * Time-based (seconds), not scroll-based; at time 0 every bird is on its keyframe spot. Each bird has its own
-   * wingbeat phase so the flock doesn't flap in lockstep. `crane` (0..1, the crane down to K1, from the scroll)
-   * sends the flock up and out of the frame on the right during the first third of the move, as in the
-   * footage, and brings it back when the visitor scrolls up.
+   * Advance from the previous frame's distance so a resize or a long frame cannot rephase the flight.
+   * `crane` (0..1, from the scroll) sends the flock out of frame on the way to K1.
    */
-  const animate = (time: number, crane = 0) => {
+  const animate = (camera: THREE.Camera, time: number, dt: number, crane = 0) => {
+    setFrustum(camera);
     const out = THREE.MathUtils.smoothstep(crane, 0, 0.35);
+    const rise = out * out;
+    const step = speed * dt;
     const w = 2 * Math.PI * FLAP_HZ;
     for (const b of birds[fmtNow]) {
       const ph = b.i * 1.7,
@@ -362,22 +390,28 @@ export function buildSky(kit: Kit) {
         angle = 0.1 + amp * beat;
       b.wings[0].rotation.x = angle;
       b.wings[1].rotation.x = -angle;
-      const L = b.sMax - b.sMin,
-        s = b.sMin + ((((speed * time - b.sMin) % L) + L) % L),
-        k = b.size;
-      b.g.position.copy(b.base).addScaledVector(FLIGHT_DIR, s + (b.sMax - b.sMin) * 0.9 * out * out);
-      b.g.position.y += k * 9 * out * out;
-      b.g.position.y +=
-        k * 0.08 * Math.sin((2 * Math.PI * time) / 7 + b.i * 1.3) + k * 0.035 * amp * Math.cos(w * time + ph);
+      b.distance += step;
+      const craneDistance = (b.craneTravel ?? 0) * rise;
+      const bob = 0.08 * Math.sin((2 * Math.PI * time) / 7 + b.i * 1.3) + 0.035 * amp * Math.cos(w * time + ph);
+      // A wrap must be hidden in the actual camera, including when the camera is moving or has just resized.
+      const canWrap = b.distance > b.sMax && !inView(b.g.position, b.radius);
+      b.g.position.copy(b.base).addScaledVector(FLIGHT_DIR, b.distance + craneDistance);
+      b.g.position.y += b.size * (9 * rise + bob);
+      if (canWrap && !inView(b.g.position, b.radius)) {
+        const restart = b.sMin + Math.min(step, b.distance - b.sMax);
+        wrapped.copy(b.g.position).addScaledVector(FLIGHT_DIR, restart - b.distance);
+        if (!inView(wrapped, b.radius)) {
+          b.distance = restart;
+          b.g.position.copy(wrapped);
+        }
+      }
       b.g.rotation.z = 0.32 + 0.05 * Math.sin(w * time + ph + 0.8);
     }
   };
   /** True when the visible flock is inside the camera's view (otherwise there is nothing to animate). */
-  const frustum = new THREE.Frustum(),
-    pv = new THREE.Matrix4();
   const birdsInView = (camera: THREE.Camera) => {
-    pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    return frustum.setFromProjectionMatrix(pv).intersectsSphere(bounds[fmtNow]);
+    setFrustum(camera);
+    return frustum.intersectsSphere(bounds[fmtNow]) || birds[fmtNow].some((b) => inView(b.g.position, b.radius));
   };
   return { group, setFormat, setFlight, animate, birdsInView, setGolden, setSunset, setNight, setHigh, setBirds };
 }

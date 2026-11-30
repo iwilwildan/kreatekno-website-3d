@@ -4,6 +4,8 @@ import { ArrowRight, MagnifyingGlass, Shuffle, Sparkle, X } from "@phosphor-icon
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { DeskSearchClose } from "@/components/layout/DeskSearchClose";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { catalogCopy } from "@/content/solusi/catalog";
 import { KARTU } from "@/content/solusi/kartu";
 import { SOLUSI } from "@/content/solusi";
@@ -13,6 +15,7 @@ import { answersQuery } from "@/lib/solusi/url";
 import { CARDS_PER_ROUND, pickRound, ROUNDS } from "@/lib/solusi/kartu";
 import { searchPage, type SearchFilters } from "@/lib/solusi/search";
 import type { SolusiWorld } from "@/world/solusi";
+import { SUPERMARKET_SIGN } from "@/lib/supermarket";
 import { KontakModal } from "./KontakModal";
 import { Etalase } from "./Etalase";
 
@@ -37,6 +40,8 @@ export function SolusiPage() {
   const [page, setPage] = useState(1);
   const [worldReady, setWorldReady] = useState(false);
   const hero = useRef<HTMLElement>(null);
+  const searchTrigger = useRef<HTMLButtonElement>(null);
+  const restoreSearchFocus = useRef(false);
   const world = useRef<SolusiWorld | null>(null);
 
   useEffect(() => {
@@ -60,9 +65,17 @@ export function SolusiPage() {
     if (!hero.current) return;
     import("@/world/solusi").then(({ mountSolusiWorld }) => {
       if (cancelled || !hero.current) return;
-      mounted = mountSolusiWorld(hero.current, () => !cancelled && setWorldReady(true));
+      mounted = mountSolusiWorld(
+        hero.current,
+        () => !cancelled && setWorldReady(true),
+        () => {
+          mounted?.dispose();
+          mounted = world.current = null;
+          if (!cancelled) setWorldReady(false);
+        },
+      );
       world.current = mounted;
-      mounted.setMode(modeFromHash());
+      mounted?.setMode(modeFromHash());
     });
     return () => {
       cancelled = true;
@@ -74,6 +87,10 @@ export function SolusiPage() {
 
   useEffect(() => {
     world.current?.setMode(mode);
+    if (mode === "shop" && restoreSearchFocus.current) {
+      restoreSearchFocus.current = false;
+      searchTrigger.current?.focus();
+    }
   }, [mode]);
 
   const openMode = (next: Exclude<Mode, "shop">) => {
@@ -81,9 +98,10 @@ export function SolusiPage() {
     window.location.hash = next;
   };
   const closeMode = () => {
+    restoreSearchFocus.current = mode === "cari";
     history.pushState(null, "", window.location.pathname + window.location.search);
     window.dispatchEvent(new PopStateEvent("popstate"));
-    window.scrollTo(0, 0);
+    if (mode === "kartu") window.scrollTo(0, 0);
   };
   const detailHref = (slug: string) => (locale === "id" ? `/solusi/${slug}` : `/en/solutions/${slug}`);
 
@@ -97,7 +115,12 @@ export function SolusiPage() {
           <h1 id="toko-h">{t("hero.headline")}</h1>
           <p className="toko-lead">{t("hero.body")}</p>
           <div className="toko-actions">
-            <button type="button" className="solusi-button is-primary" onClick={() => openMode("cari")}>
+            <button
+              ref={searchTrigger}
+              type="button"
+              className="solusi-button is-primary"
+              onClick={() => openMode("cari")}
+            >
               <MagnifyingGlass aria-hidden weight="bold" /> {t("hero.search")}
             </button>
             <button type="button" className="solusi-button is-paper" onClick={() => openMode("kartu")}>
@@ -107,7 +130,7 @@ export function SolusiPage() {
         </div>
         <div className="toko-stage no3d" role="img" aria-label={`${t("hero.shop")}. ${t("hero.cashier")}.`}>
           <div className="shop-sign">
-            KREATEKNO <span>SOLUTION SHOP</span>
+            {SUPERMARKET_SIGN.title} <span>{SUPERMARKET_SIGN.sub}</span>
           </div>
           <div className="shop-shelves" aria-hidden="true">
             <i />
@@ -135,14 +158,7 @@ export function SolusiPage() {
           <h2 id="band-h">{t("band.title")}</h2>
           <p>{t("band.body")}</p>
         </div>
-        <div className="toko-actions">
-          <button type="button" className="solusi-button is-light" onClick={() => openMode("cari")}>
-            {t("band.search")}
-          </button>
-          <button type="button" className="solusi-button is-ghost" onClick={() => openMode("kartu")}>
-            {t("band.cards")}
-          </button>
-        </div>
+        <WhatsAppButton section="solusi-daftar" />
       </section>
 
       {mode === "cari" && (
@@ -192,6 +208,10 @@ function SearchPanel({
   const [receiptNo, setReceiptNo] = useState(1);
   const [termFocused, setTermFocused] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+  const searchAgain = useRef(false);
   const result = searchPage(SOLUSI, filters, page, locale);
   const receipt = String(receiptNo).padStart(4, "0");
   const update = <K extends keyof SearchFilters>(key: K, value: SearchFilters[K]) =>
@@ -208,15 +228,29 @@ function SearchPanel({
   }, []);
 
   useEffect(() => {
+    heading.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (open) results.current?.focus({ preventScroll: true });
+    else if (searchAgain.current) {
+      searchAgain.current = false;
+      input.current?.focus();
+    }
+  }, [open]);
+
+  useEffect(() => {
     const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && selected !== null) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.target instanceof Element && event.target.closest("dialog[open]")) return;
+      if (selected !== null) {
         setSelected(null);
         world.current?.selectBox(null);
-      }
+      } else onClose();
     };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
-  }, [selected, world]);
+  }, [onClose, selected, world]);
 
   const selectResult = (index: number | null) => {
     setSelected(index);
@@ -234,16 +268,16 @@ function SearchPanel({
 
   return (
     <section className="focus-panel search-panel" aria-labelledby="search-h">
-      <button type="button" className="panel-close" onClick={onClose} aria-label={t("search.close")}>
-        <X aria-hidden />
-      </button>
       <div className="focus-heading">
         <p className="solusi-kicker">{t("search.eyebrow")}</p>
-        <h2 id="search-h">{t("search.title")}</h2>
+        <h2 id="search-h" ref={heading} tabIndex={-1}>
+          {t("search.title")}
+        </h2>
       </div>
       <form
         className="receipt"
         role="search"
+        inert={open}
         onSubmit={(event) => {
           event.preventDefault();
           const first = searchPage(SOLUSI, filters, 1, locale);
@@ -254,14 +288,16 @@ function SearchPanel({
           world.current?.search(worldItems(first.items));
         }}
       >
-        <header>
+        <header className="desk-search-heading">
           <b>KREATEKNO</b>
           <span>{t("search.receiptLine")}</span>
           <small>No. {receipt}</small>
+          {!open && <DeskSearchClose label={t("search.close")} onClose={onClose} />}
         </header>
         <label className={filters.term ? "active" : ""}>
           <span>{t("search.term")}</span>
           <input
+            ref={input}
             value={filters.term || ""}
             onChange={(e) => update("term", e.target.value)}
             onFocus={() => setTermFocused(true)}
@@ -306,8 +342,8 @@ function SearchPanel({
 
       {open && (
         <div className="search-results" aria-live="polite">
-          <div className="result-bar">
-            <div>
+          <div className="result-bar" ref={results} tabIndex={-1}>
+            <div className="desk-result-info">
               <b>{t("search.found", { count: result.total })}</b>
               {result.total > 0 && (
                 <span>
@@ -319,16 +355,21 @@ function SearchPanel({
                 </span>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                setSelected(null);
-                world.current?.searchAgain();
-              }}
-            >
-              {t("search.again")}
-            </button>
+            <div className="desk-result-actions">
+              <button
+                type="button"
+                className="search-again"
+                onClick={() => {
+                  searchAgain.current = true;
+                  setOpen(false);
+                  setSelected(null);
+                  world.current?.searchAgain();
+                }}
+              >
+                {t("search.again")}
+              </button>
+              <DeskSearchClose label={t("search.close")} onClose={onClose} />
+            </div>
           </div>
           {result.items.length ? (
             <>

@@ -1,6 +1,6 @@
 // S8 QA (N1a 23 Nov, N1b 24 Nov 2026): the twelve S8 detail pages in ID and EN across five viewports.
-// Checks: 200, one h1 with the locale's title, canonical, sample client and quote, three metrics with the example
-// label, built points, FAQ, no sideways scroll, no em dash or template/platform-vendor names in the visible text,
+// Checks: 200, one h1 with the locale's title, canonical, result summary, simulated workflow, built points,
+// FAQ, no sample labels or example testimonial, no sideways scroll, no em dash or vendor names in the visible text,
 // console clean apart from local analytics 404s.
 // Usage: BASE=http://localhost:3100 node --import ./tools/solusi/register.mjs tools/solusi/s8-qa.mjs <output directory>
 // (screenshots stay in that directory, never in the repo)
@@ -63,6 +63,8 @@ for (const slug of S8) {
         canonical: document.querySelector('link[rel="canonical"]')?.href || "",
         overflowX: document.documentElement.scrollWidth > innerWidth + 1,
         text: document.querySelector("main")?.innerText || "",
+        story: document.querySelector(".detail-story")?.textContent || "",
+        metrics: Boolean(document.querySelector(".detail-metrics")),
       }));
       check(`${scope}: 200`, res.status() === 200, res.status());
       check(
@@ -78,10 +80,18 @@ for (const slug of S8) {
       check(`${scope}: tanpa scroll samping`, !info.overflowX);
       const t = info.text;
       check(`${scope}: klien contoh`, t.includes(copy.client), copy.client);
-      check(`${scope}: kutipan`, t.includes(copy.quote.text.slice(0, 40)));
+      check(`${scope}: ringkasan hasil`, t.includes(copy.result));
       check(
-        `${scope}: angka contoh`,
-        copy.metrics.every((m) => t.includes(m.label)),
+        `${scope}: label dan data contoh di Baca dihapus`,
+        !info.metrics &&
+          !t.includes(copy.quote.text.slice(0, 40)) &&
+          !/angka contoh|kutipan contoh|sample figures|sample quote/i.test(
+            t + info.story,
+          ),
+      );
+      check(
+        `${scope}: konteks simulasi di Tonton`,
+        /simulasi alur kerja|simulated workflow/i.test(info.story),
       );
       check(
         `${scope}: poin dibangun`,

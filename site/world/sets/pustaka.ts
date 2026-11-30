@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { rng } from "../core/kit";
 import { SCENE_Z_SHIFT } from "../meja/kamera";
+import { createDeskSign } from "../meja/papan";
 
 const protoZ = (z: number) => z - SCENE_Z_SHIFT;
 
@@ -14,8 +15,7 @@ const BOOK_COLORS = ["#8a5cc8", "#23897e", "#2f4f8a", "#e8641f", "#f1e3c2", "#6b
 
 export type PustakaSet = {
   group: THREE.Group;
-  /** The sign above the bookcase (hidden on phones, where the hero copy lies over it). */
-  sign: THREE.Object3D;
+  sign: ReturnType<typeof createDeskSign>;
   lamp: THREE.Group;
   /** The stamp (handle up), resting on its pad; Andi picks it up in P3 step 2. */
   stamp: THREE.Group;
@@ -26,8 +26,6 @@ export type PustakaSet = {
   book: THREE.Group;
   /** What stands on the front of the desk (book stack, pad, stamp, loan card): cleared while books are served. */
   clutter: THREE.Object3D[];
-  /** Redraws the sign once the page font has loaded. */
-  drawSign: (family: string) => void;
   dispose: () => void;
 };
 
@@ -241,35 +239,8 @@ export function buildPustaka(sign: { title: string; sub: string }): PustakaSet {
   instanced.push(books);
 
   // ---------- the sign above the bookcase ----------
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 300;
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  textures.push(texture);
-  const drawSign = (family: string) => {
-    const g = canvas.getContext("2d");
-    if (!g) return;
-    g.clearRect(0, 0, canvas.width, canvas.height);
-    // cyan offset shadow, then the navy board (as the CSS sign)
-    g.fillStyle = "#35eafe";
-    g.fillRect(36, 36, 960, 240);
-    g.fillStyle = "#0b0f3a";
-    g.fillRect(12, 12, 960, 240);
-    g.fillStyle = "#ffffff";
-    g.textBaseline = "alphabetic";
-    g.font = `900 112px ${family}`;
-    g.fillText(sign.title.split("").join(String.fromCharCode(8202)), 64, 150);
-    g.fillStyle = "#35eafe";
-    g.font = `800 52px ${family}`;
-    g.fillText(sign.sub.toUpperCase().split("").join(String.fromCharCode(8202)), 66, 222);
-    texture.needsUpdate = true;
-  };
-  drawSign("monospace");
-  const signMesh = mesh(new THREE.PlaneGeometry(1.7, 0.5), basic("#ffffff", { map: texture, transparent: true }));
-  signMesh.name = "papan-nama";
-  signMesh.position.set(3.4, 3.82, protoZ(-2.27));
+  const nameBoard = createDeskSign(sign, 3.82, protoZ(-2.27));
+  group.add(nameBoard.mesh);
 
   // ---------- card catalogue at the right end, standing behind the desk ----------
   const catalog = new THREE.Group();
@@ -325,15 +296,15 @@ export function buildPustaka(sign: { title: string; sub: string }): PustakaSet {
 
   return {
     group,
-    sign: signMesh,
+    sign: nameBoard,
     lamp,
     stamp,
     stampRest,
     mark,
     book,
     clutter: [stack, pad, stamp, card],
-    drawSign,
     dispose() {
+      nameBoard.dispose();
       for (const geometry of geometries) geometry.dispose();
       for (const item of materials) item.dispose();
       for (const item of textures) item.dispose();

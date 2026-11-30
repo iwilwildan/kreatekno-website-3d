@@ -825,6 +825,7 @@
   border-bottom: 1px dashed #aaa396;
   padding-bottom: 20px;
   text-align: center;
+  background: var(--receipt);
 }
 .receipt header b {
   font-size: 1.15rem;
@@ -1037,7 +1038,7 @@
   padding: 16px 18px;
   background: white;
 }
-.result-bar div {
+.result-bar > .desk-result-info {
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -1049,7 +1050,7 @@
   color: #6e718d;
   font-size: 0.78rem;
 }
-.result-bar button {
+.result-bar .search-again {
   border: 0;
   background: transparent;
   color: #7d18ba;
@@ -1584,10 +1585,6 @@
   font-size: 1.15rem;
   line-height: 1.7;
 }
-.detail-note {
-  border-left: 4px solid #9f0ed6;
-  padding-left: 18px;
-}
 .detail-placeholder .solusi-button {
   margin-top: 18px;
 }
@@ -1595,13 +1592,26 @@
 @media (max-width: 960px) {
   .toko-hero {
     grid-template-columns: 1fr;
-    padding-inline: 24px;
+    height: auto;
+    min-height: 0;
+    padding: 0 0 48px;
+    gap: 0;
+  }
+  .solusi-world-ready .toko-hero {
+    background: #131951;
   }
   .toko-stage {
-    min-height: 480px;
+    grid-row: 1;
+    min-height: clamp(350px, 49svh, 505px);
+    border-radius: 0;
+  }
+  .shop-sign {
+    top: calc(var(--nav-top) + var(--nav-h) + 18px);
   }
   .toko-copy {
-    max-width: 760px;
+    width: min(100%, 760px);
+    margin-inline: auto;
+    padding: 32px 24px 0;
   }
   .solusi-band {
     align-items: flex-start;
@@ -1619,14 +1629,8 @@
 }
 
 @media (max-width: 640px) {
-  .toko-hero {
-    height: max(680px, 100svh);
-    min-height: 680px;
-    padding: calc(var(--nav-top) + var(--nav-h) + 40px) 18px 60px;
-    gap: 34px;
-  }
   .toko-copy h1 {
-    font-size: clamp(3rem, 15vw, 4.7rem);
+    font-size: clamp(2.4rem, 11vw, 3.6rem);
   }
   .toko-actions {
     align-items: stretch;
@@ -1635,17 +1639,12 @@
   .toko-actions .solusi-button {
     width: 100%;
   }
-  .toko-stage {
-    min-height: 360px;
-    border-radius: 22px;
-  }
   .shop-sign {
-    top: 28px;
     left: 24px;
     font-size: 0.77rem;
   }
   .shop-shelves {
-    top: 115px;
+    top: calc(var(--nav-top) + var(--nav-h) + 110px);
     left: 22px;
     width: 43%;
     gap: 7px;

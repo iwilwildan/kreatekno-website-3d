@@ -106,6 +106,9 @@
   gap: 24px;
   align-items: center;
 }
+.articles-band-in > .btn {
+  justify-self: start;
+}
 @media (min-width: 768px) {
   .articles-band-in {
     grid-template-columns: minmax(0, 1fr) auto;

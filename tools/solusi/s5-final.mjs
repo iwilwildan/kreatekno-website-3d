@@ -330,7 +330,7 @@ try {
     null,
     { timeout: 10000, polling: 20 },
   );
-  await page.locator(".result-bar button").click();
+  await page.locator(".result-bar .search-again").click();
   await page.waitForFunction(
     () => window.__solusi?.boxes?.visible === false,
     null,
@@ -338,7 +338,7 @@ try {
   );
   check("Search again recalls all boxes", true);
 
-  await page.locator(".panel-close").click();
+  await page.locator(".search-panel .desk-search-close").click();
   await page.goto(`${base}/solusi#kartu`, { waitUntil: "networkidle" });
   await waitWorld(page);
   await waitSettled(page);
@@ -394,7 +394,7 @@ try {
     for (const [index, [term, count]] of searches.entries()) {
       if (index > 0) {
         await reduced
-          .locator(".result-bar button")
+          .locator(".result-bar .search-again")
           .evaluate((button) => button.click());
         await reduced.waitForFunction(
           () => !document.querySelector(".solusi-page.served"),

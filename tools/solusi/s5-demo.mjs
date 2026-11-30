@@ -38,7 +38,7 @@ await capture(1);
 await page.keyboard.press("Escape");
 await page.locator(".pagination button").last().click();
 await capture(0.9);
-await page.locator(".panel-close").click();
+await page.locator(".search-panel .desk-search-close").click();
 await page.goto(`${base}/solusi#kartu`, { waitUntil: "networkidle" });
 await page.waitForFunction(() => window.__solusi?.ready);
 await capture(0.6);

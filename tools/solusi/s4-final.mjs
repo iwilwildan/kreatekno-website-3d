@@ -137,7 +137,7 @@ try {
     fullPage: false,
   });
 
-  await page.locator(".result-bar button").click();
+  await page.locator(".result-bar .search-again").click();
   await page.waitForFunction(() => window.__solusi?.registerX > -2.5, null, {
     timeout: 3000,
   });
@@ -149,7 +149,7 @@ try {
   });
   check("empty Search shrugs", true);
 
-  await page.locator(".panel-close").click();
+  await page.locator(".search-panel .desk-search-close").click();
   await page.waitForFunction(
     () => window.__solusi?.mode === "shop" && !window.__solusi?.focus,
   );

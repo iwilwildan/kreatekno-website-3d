@@ -321,7 +321,7 @@ for (const [width, height] of VIEWPORTS) {
         JSON.stringify(afterEsc),
       );
       // nothing matches: Andi shrugs, then all five books
-      await page.locator(".result-bar button").click();
+      await page.locator(".result-bar .search-again").click();
       await page.waitForFunction(() => !window.__pustaka.books.visible, null, {
         timeout: 20000,
       });

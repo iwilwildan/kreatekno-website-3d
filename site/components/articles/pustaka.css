@@ -623,25 +623,6 @@
   min-height: 100svh;
   padding: calc(var(--nav-top) + var(--nav-h) + 58px) max(24px, calc((100vw - 1120px) / 2)) 100px;
 }
-.tanya-panel .panel-close {
-  position: fixed;
-  z-index: 20;
-  top: calc(var(--nav-top) + var(--nav-h) + 20px);
-  right: max(24px, calc((100vw - 1180px) / 2));
-  display: grid;
-  width: 46px;
-  height: 46px;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: white;
-  color: var(--night);
-  box-shadow: 0 8px 20px rgba(19, 25, 81, 0.13);
-}
-.tanya-panel .panel-close svg {
-  width: 20px;
-  height: 20px;
-}
 .tanya-panel .focus-heading {
   max-width: 700px;
   margin: 0 auto 32px;
@@ -683,6 +664,7 @@
   border-bottom: 2px solid #c8463c;
   padding-bottom: 16px;
   text-align: center;
+  background: var(--card);
 }
 .kartu-pinjam header b {
   font-size: 1.05rem;
@@ -771,7 +753,7 @@
   background: white;
   scroll-margin-top: calc(var(--nav-top) + var(--nav-h) + 16px);
 }
-.tanya-results .result-bar div {
+.tanya-results .result-bar > .desk-result-info {
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -780,7 +762,7 @@
   color: #6e718d;
   font-size: 0.8rem;
 }
-.tanya-results .result-bar button {
+.tanya-results .result-bar .search-again {
   min-height: 44px;
   border: 0;
   background: transparent;
@@ -901,10 +883,23 @@
 @media (max-width: 960px) {
   .pustaka-hero {
     grid-template-columns: 1fr;
-    padding-inline: 24px;
+    height: auto;
+    min-height: 0;
+    padding: 0 0 48px;
+    gap: 0;
   }
   .pustaka-stage {
-    min-height: 480px;
+    grid-row: 1;
+    min-height: clamp(350px, 49svh, 505px);
+    border-radius: 0;
+  }
+  .library-sign {
+    top: calc(var(--nav-top) + var(--nav-h) + 18px);
+  }
+  .pustaka-copy {
+    width: min(100%, 760px);
+    margin-inline: auto;
+    padding: 32px 24px 0;
   }
   .tanya-results .result-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -928,12 +923,6 @@
   }
 }
 @media (max-width: 640px) {
-  .pustaka-hero {
-    height: max(680px, 100svh);
-    min-height: 680px;
-    padding: calc(var(--nav-top) + var(--nav-h) + 40px) 18px 60px;
-    gap: 34px;
-  }
   .pustaka-copy h1 {
     font-size: clamp(2.4rem, 10vw, 3.6rem);
   }
@@ -944,17 +933,12 @@
   .pustaka-actions .pustaka-button {
     width: 100%;
   }
-  .pustaka-stage {
-    min-height: 340px;
-    border-radius: 22px;
-  }
   .library-sign {
-    top: 26px;
     left: 22px;
     font-size: 0.77rem;
   }
   .library-shelves {
-    top: 30px;
+    top: calc(var(--nav-top) + var(--nav-h) + 20px);
     right: 18px;
     width: 40%;
     gap: 14px;
@@ -978,10 +962,6 @@
   }
   .tanya-panel {
     padding-inline: 14px;
-  }
-  .tanya-panel .panel-close {
-    top: calc(var(--nav-top) + var(--nav-h) + 10px);
-    right: 14px;
   }
   .tanya-panel .focus-heading {
     padding-top: 42px;

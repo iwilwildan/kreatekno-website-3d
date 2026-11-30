@@ -47,14 +47,12 @@
   },
   "cta": {
     "free": "Konsultasi gratis",
-    "meet": "Ketemu langsung",
     "services": "Lihat layanan",
     "solutions": "Lihat solusi",
     "about": "Tentang kami"
   },
   "wa": {
-    "chat": "Halo Kreatekno, saya mau konsultasi gratis soal AI untuk usaha saya.",
-    "meet": "Halo Kreatekno, saya mau jadwalkan ketemu langsung di Pekanbaru."
+    "chat": "Halo Kreatekno, saya mau konsultasi gratis soal AI untuk usaha saya."
   },
   "home": {
     "hero": {
@@ -357,7 +355,7 @@
         "body": "Lihat AI yang sudah berjalan di usaha klien dan ide yang siap kami buat untuk usahamu. Cari dari masalahnya, atau cocokkan lewat kartu.",
         "search": "Cari dari masalahmu",
         "cards": "Cocokkan lewat kartu",
-        "shop": "Toko solusi Kreatekno",
+        "shop": "Kreatekno Supermarket",
         "cashier": "Heru, kasir solusi"
       },
       "catalog": {
@@ -374,9 +372,7 @@
       },
       "band": {
         "title": "Belum tahu mulai dari mana?",
-        "body": "Ceritakan masalahnya lewat pencarian, atau jawab sembilan kartu singkat.",
-        "search": "Mulai Cari",
-        "cards": "Mulai Kartu"
+        "body": "Ceritakan pekerjaan yang paling menyita waktu. Kami bantu pilih langkah awal yang cocok untuk usahamu."
       },
       "search": {
         "eyebrow": "Mode Cari",
@@ -500,12 +496,10 @@
     },
     "about": {
       "title": "Tentang Kreatekno",
-      "kicker": "Partner AI untuk UMKM",
       "lead": "PT Kreatekno Kreatif Teknologi adalah perusahaan teknologi dari Pekanbaru. Kami memasang AI untuk pekerjaan berulang di usahamu, melatih timmu, dan mendampingi sampai sistemnya berjalan.",
-      "facadeAlt": "Kantor Kreatekno di deretan ruko, dengan kaca ungu dan tulisan KREATEKNO di atas pintu",
       "story": {
-        "kicker": "Sekilas Kreatekno",
-        "title": "Partner AI yang mengerjakan, melatih, dan mendampingi.",
+        "title": "Sekilas Kreatekno",
+        "subtitle": "Partner AI yang mengerjakan, melatih, dan mendampingi.",
         "p1": "Kami memasang AI untuk pekerjaan berulang, seperti membalas chat pelanggan, merekap penjualan, mencatat stok, dan menyusun laporan. Kami juga membangun website, aplikasi, dan sistem sesuai kebutuhan klien.",
         "p2": "Merek Kreatekno mulai beroperasi pada 2025. Pada Oktober 2026, Kreatekno resmi berbadan hukum perseroan terbatas.",
         "facts": {
@@ -703,7 +697,6 @@
     "contact": "Kontak",
     "city": "Pekanbaru, Riau, Indonesia",
     "address": "Alamat lengkap menyusul",
-    "partner": "Official Partner",
     "follow": "Ikuti kami",
     "copyright": "© 2026 PT Kreatekno Kreatif Teknologi."
   }

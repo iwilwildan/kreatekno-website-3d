@@ -47,14 +47,12 @@
   },
   "cta": {
     "free": "Free consultation",
-    "meet": "Meet in person",
     "services": "See services",
     "solutions": "See solutions",
     "about": "About us"
   },
   "wa": {
-    "chat": "Hi Kreatekno, I'd like a free consultation about AI for my business.",
-    "meet": "Hi Kreatekno, I'd like to schedule an in-person meeting in Pekanbaru."
+    "chat": "Hi Kreatekno, I'd like a free consultation about AI for my business."
   },
   "home": {
     "hero": {
@@ -357,7 +355,7 @@
         "body": "Browse automation already in use and ideas ready to build for your business.",
         "search": "Search by your problem",
         "cards": "Match with cards",
-        "shop": "Kreatekno solution shop",
+        "shop": "Kreatekno Supermarket",
         "cashier": "Heru, solution cashier"
       },
       "catalog": {
@@ -374,9 +372,7 @@
       },
       "band": {
         "title": "Not sure where to begin?",
-        "body": "Describe the problem in Search, or answer nine quick cards.",
-        "search": "Start Search",
-        "cards": "Start Cards"
+        "body": "Tell us which work takes the most time. We'll help you find a first step that fits your business."
       },
       "search": {
         "eyebrow": "Search mode",
@@ -500,12 +496,10 @@
     },
     "about": {
       "title": "About Kreatekno",
-      "kicker": "AI partner for small businesses",
       "lead": "PT Kreatekno Kreatif Teknologi is a technology company from Pekanbaru. We set up AI for the repetitive work in your business, train your team, and stay with you until the system runs.",
-      "facadeAlt": "The Kreatekno office in a row of shophouses, with purple glass and KREATEKNO above the door",
       "story": {
-        "kicker": "Kreatekno at a glance",
-        "title": "An AI partner that builds, trains and supports.",
+        "title": "Kreatekno at a glance",
+        "subtitle": "An AI partner that builds, trains and supports.",
         "p1": "We set up AI for repetitive work such as replying to customer chats, recapping sales, tracking stock and compiling reports. We also build websites, apps and systems to fit each client’s needs.",
         "p2": "The Kreatekno brand started operating in 2025. In October 2026, Kreatekno officially became a limited liability company.",
         "facts": {
@@ -703,7 +697,6 @@
     "contact": "Contact",
     "city": "Pekanbaru, Riau, Indonesia",
     "address": "Full address coming soon",
-    "partner": "Official Partner",
     "follow": "Follow us",
     "copyright": "© 2026 PT Kreatekno Kreatif Teknologi."
   }

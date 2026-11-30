@@ -495,7 +495,7 @@ async function contactAndSearch(browser, view) {
     ["harga", 4],
     ["jadwal", 5],
   ]) {
-    await page.locator(".result-bar button").click();
+    await page.locator(".result-bar .search-again").click();
     await page.waitForFunction(
       () => !document.querySelector(".solusi-page.served"),
     );
@@ -518,7 +518,7 @@ async function contactAndSearch(browser, view) {
     counts,
   );
   await axe(page, scope, "Cari tersaji");
-  await page.locator(".panel-close").click();
+  await page.locator(".search-panel .desk-search-close").click();
   await page.waitForFunction(
     () => !location.hash && !document.querySelector(".solusi-page.focus"),
   );
