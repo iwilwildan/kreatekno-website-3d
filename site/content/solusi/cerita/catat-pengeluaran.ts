@@ -74,7 +74,7 @@ export const catatPengeluaranStory: NotaCerita = {
       {
         id: ids[7],
         rail: "Hasil",
-        eyebrow: "Hasil · angka contoh",
+        eyebrow: "Hasil simulasi",
         title: "Setiap nota tercatat di hari yang sama.",
         body: "Angka yang tampil adalah contoh, karena solusi ini belum dipakai oleh kedai kopi sungguhan.",
       },
@@ -151,7 +151,7 @@ export const catatPengeluaranStory: NotaCerita = {
           { category: "kemasan", value: "Rp80.000" },
         ],
       },
-      sample: "Contoh",
+      sample: "Simulasi",
     },
   },
   en: {
@@ -209,7 +209,7 @@ export const catatPengeluaranStory: NotaCerita = {
       {
         id: ids[7],
         rail: "Results",
-        eyebrow: "Results · sample figures",
+        eyebrow: "Simulation results",
         title: "Every receipt is recorded on the same day.",
         body: "The figures shown are samples, because this solution is not yet used by a real coffee shop.",
       },
@@ -286,7 +286,7 @@ export const catatPengeluaranStory: NotaCerita = {
           { category: "kemasan", value: "Rp80,000" },
         ],
       },
-      sample: "Sample",
+      sample: "Simulation",
     },
   },
 };

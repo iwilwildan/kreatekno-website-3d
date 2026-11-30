@@ -3,7 +3,6 @@
  * Home plaque (K9b) and on the About page under "Trusted By".
  */
 export const CLIENTS = [
-  { name: "Kringmie", src: "/brand/clients/kringmie-transparent.png", width: 872, height: 731 },
   {
     name: "Jafa Indo Corpora",
     src: "/brand/clients/jafa-indo-corpora-transparent.png",
@@ -63,12 +62,6 @@ export const CLIENTS = [
     src: "/brand/clients/item-kingdom-transparent.png",
     width: 711,
     height: 807,
-  },
-  {
-    name: "Dance School",
-    src: "/brand/clients/dance-school-transparent.png",
-    width: 878,
-    height: 757,
   },
   {
     name: "Ragamuda Bertuah Logistik",

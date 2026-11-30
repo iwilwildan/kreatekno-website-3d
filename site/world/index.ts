@@ -1282,10 +1282,7 @@ export async function mount(host: HTMLElement, opts: WorldOptions = {}) {
     const rdt = Math.min(0.1, (ts - (lastRender || ts)) / 1000);
     lastRender = ts;
     const time = timer.getElapsed();
-    if (ambient) {
-      sky.animate(time, craneAt(shown));
-      lastAmbient = ts;
-    }
+    if (ambient) lastAmbient = ts;
 
     const whip = ease(whipT);
     const h = heruAt(shown, fmtT, heruClk.x),
@@ -1403,7 +1400,8 @@ export async function mount(host: HTMLElement, opts: WorldOptions = {}) {
     street.setNight(nightK);
     night.setNight(nightK, renderer.getPixelRatio());
     sky.setHigh(xs > B9.up.s + 0.2 * B9.up.len && nightK < 0.5, clamp01((xs - B9.up.s) / (B9.k11.s - B9.up.s)));
-    sky.setBirds(xs < LOBBY_START);
+    const showBirds = xs < LOBBY_START;
+    sky.setBirds(showBirds);
     row?.setLamp(golden);
     lobby?.setBeams(golden, golden * facing);
     // the sun's shadow box follows the camera along the row (snapped, so the shadows do not swim)
@@ -1435,6 +1433,7 @@ export async function mount(host: HTMLElement, opts: WorldOptions = {}) {
     camera.fov = c.fov;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
+    if (ambient && showBirds) sky.animate(camera, time, rdt, craneAt(shown));
     // the holograms turn on time and their glows face the camera (tahap 9)
     if (holos?.group.visible) holos.update(ambient ? time : 0, camera);
     // in the lobby (the camera past Kreatekno's door): what shows inside and out
@@ -1693,7 +1692,7 @@ export async function mount(host: HTMLElement, opts: WorldOptions = {}) {
       blur.render(scene, camera, smear);
       needsRender = true;
     } else renderer.render(scene, camera);
-    birdsVisible = sky.birdsInView(camera);
+    birdsVisible = showBirds && sky.birdsInView(camera);
 
     frames++;
     // Quality ladder for GPUs that cannot keep up (measured: an Intel iGPU at 1440 × 810 missed 9–14 % of the

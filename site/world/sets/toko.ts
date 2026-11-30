@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { SCENE_Z_SHIFT } from "../meja/kamera";
+import { createDeskSign } from "../meja/papan";
+import { SUPERMARKET_SIGN } from "../../lib/supermarket";
 
 const protoZ = (z: number) => z - SCENE_Z_SHIFT;
 
@@ -7,6 +9,10 @@ export type TokoSet = {
   group: THREE.Group;
   register: THREE.Group;
   lamp: THREE.Group;
+  sign: ReturnType<typeof createDeskSign>;
+  checkout: THREE.Group;
+  carton: THREE.Group;
+  scanLight: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>;
   dispose: () => void;
 };
 
@@ -61,6 +67,9 @@ export function buildToko(): TokoSet {
   box([40, 6, 2.5], [0, -2.07, protoZ(0.6)], counterFront);
   box([40, 0.06, 0.04], [0, 0.91, protoZ(1.851)], counterLip);
 
+  const sign = createDeskSign(SUPERMARKET_SIGN, 3.73, protoZ(-2.27));
+  group.add(sign.mesh);
+
   const register = new THREE.Group();
   register.name = "mesin-kasir";
   register.position.set(0.55, 1.06, protoZ(-0.12));
@@ -80,6 +89,37 @@ export function buildToko(): TokoSet {
   pole.position.set(0, 0.5, -0.16);
   const screen = box([0.5, 0.3, 0.04], [0, 0.72, -0.14], registerScreen, register);
   screen.rotation.x = -0.15;
+
+  const checkout = new THREE.Group();
+  checkout.name = "peralatan-kasir";
+  group.add(checkout);
+  box([0.43, 0.09, 0.34], [2.05, 1.105, -1.88], registerBody, checkout);
+  box([0.33, 0.018, 0.24], [2.05, 1.157, -1.88], registerTrim, checkout);
+  const scanMaterial = standard("#35eafe", { emissive: "#35eafe", emissiveIntensity: 0.16 });
+  const scanLight = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.012, 0.025), scanMaterial);
+  geometries.push(scanLight.geometry);
+  scanLight.position.set(2.05, 1.169, -1.88);
+  checkout.add(scanLight);
+
+  const carton = new THREE.Group();
+  carton.name = "kotak-belanja";
+  carton.position.set(1.58, 1.185, -2.03);
+  checkout.add(carton);
+  box([0.22, 0.25, 0.17], [0, 0, 0], standard("#9f70e9"), carton);
+  box([0.17, 0.08, 0.003], [0, 0.025, 0.086], basic("#f1e6ff"), carton);
+  box([0.135, 0.032, 0.003], [0, -0.055, 0.087], basic("#30155e"), carton);
+
+  const bag = new THREE.Group();
+  bag.position.set(2.63, 1.06, -2.02);
+  bag.rotation.y = -0.18;
+  checkout.add(bag);
+  const kraft = standard("#dcae78");
+  const foldMaterial = standard("#a87752");
+  box([0.31, 0.34, 0.21], [0, 0.17, 0], kraft, bag);
+  box([0.28, 0.012, 0.192], [0, 0.343, 0], foldMaterial, bag);
+  box([0.017, 0.13, 0.02], [-0.082, 0.378, 0.015], foldMaterial, bag);
+  box([0.017, 0.13, 0.02], [0.082, 0.378, 0.015], foldMaterial, bag);
+  box([0.18, 0.017, 0.02], [0, 0.438, 0.015], foldMaterial, bag);
 
   const shelf = new THREE.Group();
   shelf.name = "rak-dinding";
@@ -118,7 +158,12 @@ export function buildToko(): TokoSet {
     group,
     register,
     lamp,
+    sign,
+    checkout,
+    carton,
+    scanLight,
     dispose() {
+      sign.dispose();
       for (const geometry of geometries) geometry.dispose();
       for (const item of materials) item.dispose();
     },

@@ -6,6 +6,8 @@ import { MobileMenu } from "./MobileMenu";
 import { NAV_ITEMS } from "./nav-items";
 import { WhatsAppButton } from "./WhatsAppButton";
 
+const headerItems = NAV_ITEMS.filter(({ key }) => key !== "how");
+
 /** Floating pill header, as in the prototype. Under 960px the links move into the menu. */
 export async function Header() {
   const t = await getTranslations("nav");
@@ -25,7 +27,7 @@ export async function Header() {
 
       <nav aria-label={t("main")} className="mx-auto max-[960px]:hidden">
         <ul className="flex gap-0.5">
-          {NAV_ITEMS.map((item) => (
+          {headerItems.map((item) => (
             <li key={item.key}>
               <Link
                 href={item.href}
@@ -54,7 +56,7 @@ export async function Header() {
           />
           <nav aria-label={t("main")} className="mt-11 mb-auto">
             <ul className="grid gap-1">
-              {NAV_ITEMS.map((item) => (
+              {headerItems.map((item) => (
                 <li key={item.key}>
                   <Link
                     href={item.href}

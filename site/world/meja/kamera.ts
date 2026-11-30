@@ -4,20 +4,21 @@ import * as THREE from "three";
 export const SCENE_Z_SHIFT = 1.9;
 export const LIP_Y = 0.88;
 export const LIP_GAP = 8;
+export const DESK_COMPACT_WIDTH = 960;
 
 type CameraTarget = { pos: THREE.Vector3; look: THREE.Vector3; fov: number };
 
 const shifted = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z - SCENE_Z_SHIFT);
 
-/** Exact v1 hero target, shifted with the shop into the repo's front-lip-at-z=0 coordinates. */
-export function heroCameraTarget(height: number, phone: boolean): CameraTarget {
-  const fov = phone ? 41 : 35;
-  const protoPos = phone ? new THREE.Vector3(1.95, 3.1, 7.2) : new THREE.Vector3(0.32, 2.3, 6.5);
-  const protoLook = phone ? new THREE.Vector3(1.95, 2.85, 0) : new THREE.Vector3(0.32, 2.12, 0);
+/** Eye-level desk framing. Compact heroes give the scene its own row above the copy. */
+export function heroCameraTarget(height: number, compact: boolean): CameraTarget {
+  const fov = 35;
+  const protoPos = compact ? new THREE.Vector3(1.95, 3.1, 7.2) : new THREE.Vector3(0.32, 2.3, 6.5);
+  const protoLook = compact ? new THREE.Vector3(1.95, 2.85, 0) : new THREE.Vector3(0.32, 2.12, 0);
   const dist = protoPos.z - 1.9;
   const ppu = height / (2 * dist * Math.tan(THREE.MathUtils.degToRad(fov / 2)));
   const axis = protoPos.y + ((protoLook.y - protoPos.y) * dist) / protoPos.z;
-  const d = LIP_Y + (height / 2 - LIP_GAP) / ppu - axis;
+  const d = LIP_Y + (height / 2 - LIP_GAP) / ppu - axis - (compact ? 0.55 : 0.42);
   return {
     pos: shifted(protoPos.x, protoPos.y + d, protoPos.z),
     look: shifted(protoLook.x, protoLook.y + d, protoLook.z),
@@ -45,9 +46,7 @@ export function applyCamera(camera: THREE.PerspectiveCamera, target: CameraTarge
 }
 
 /**
- * The v1 camera formula preserves its documented position and angle. Correct the
- * small perspective/tilt approximation in that formula with a sub-pixel crop so
- * the physical counter lip still lands exactly LIP_GAP pixels above the stage.
+ * Shift the framing around the lower viewpoint so the counter still meets the edge of the stage.
  */
 export function pinHeroLip(camera: THREE.PerspectiveCamera, width: number, height: number) {
   camera.updateMatrixWorld(true);

@@ -234,30 +234,6 @@ export function SolutionDetail({ solution, locale }: { solution: Solusi; locale:
               </table>
             </div>
           </section>
-          {copy.metrics && (
-            <section className="detail-section is-wide">
-              <p className="detail-eyebrow">{labels.metricsEyebrow}</p>
-              <h2>{labels.metricsTitle}</h2>
-              <div className="detail-metrics">
-                {copy.metrics.map((item) => (
-                  <div key={item.label}>
-                    <strong>{item.value}</strong>
-                    <b>{item.unit}</b>
-                    <span>{item.label}</span>
-                  </div>
-                ))}
-              </div>
-              <p className="detail-note">{labels.sampleNote}</p>
-              {copy.quote && (
-                <figure>
-                  <blockquote>“{copy.quote.text}”</blockquote>
-                  <figcaption>
-                    {copy.quote.by} · {labels.sampleQuote}
-                  </figcaption>
-                </figure>
-              )}
-            </section>
-          )}
           <section className="detail-section is-wide">
             <p className="detail-eyebrow">{labels.fitEyebrow}</p>
             <h2>{labels.fitTitle}</h2>

@@ -3367,3 +3367,116 @@ Cek di tiap bagian:
   - Konsol hanya berisi 404 analytics lokal. Typecheck, ESLint dan Prettier lulus.
   - Catatan audit T4 di `docs/PERF-AUDIT-2026-11.md` dikoreksi: di `/solusi` bug ini tidak memaksa render penuh.
 - Belum: tes di HP Android user, dan commit (bersama atau terpisah dari T1 dan stills sesuai keputusan user).
+
+### 2026-11-29 (Pemeriksaan dan rencana perbaikan 9 item)
+
+Rencana ini merujuk pada kode di `site/`, HTML dari build lokal yang tersedia, dan pengukuran ulang lintasan burung dengan fungsi Three.js proyek. Percobaan membuka preview lokal terhambat pemuatan modul native SWC dan akses loopback. Perbaikan aplikasi dan verifikasi visual di HP fisik masih tertunda.
+
+#### 1. Burung melompat di Home pada HP
+
+- `world/sets/sky.ts` menghitung batas terbang per burung dan memakai waktu total untuk mengulang posisi dengan modulo. `world/index.ts` menghitung ulang batas dan kecepatan saat ukuran panggung berubah. Titik ulang juga ditentukan dari pusat burung di kamera K0, sehingga sayap dan pergeseran saat kamera turun perlu ikut diperiksa.
+- Pada sampling dengan ukuran tetap di enam viewport HP, satu tablet, dan satu desktop, perpindahan ke awal lintasan terjadi di luar frame pada posisi kamera yang diperiksa. Dalam simulasi perubahan tinggi dari 915 ke 855 px pada lebar 412 px sekitar detik 49,25, penghitungan ulang lintasan memindahkan pusat burung kedua dari x ≈ 460 px ke x ≈ 1 px. Dengan perubahan kamera saja, pusatnya masih di luar tepi kanan pada x ≈ 445 px. Pemicu laporan di HP fisik masih perlu dikonfirmasi.
+- Rekam posisi burung per frame, waktu render, ukuran panggung, dan posisi scroll saat diam, saat toolbar HP berubah, dan saat maju-mundur K0–K1. Pertahankan posisi lintasan saat menghitung ulang ukuran, lalu izinkan pengulangan ketika seluruh siluet berada di luar kamera aktif. Gunakan proyeksi Three.js untuk mengecek batasnya. [Dokumentasi `Vector3.project`](https://threejs.org/docs/pages/Vector3.html#project)
+- Lulus bila lintasan berlanjut mulus selama beberapa siklus pada Android dan Safari iOS, termasuk saat scroll cepat, pergantian orientasi, atau kembali ke tab. Bandingkan dengan baseline desktop dan mode hemat.
+
+#### 2. Logo Dance School dan Kringmie
+
+- `lib/clients.ts` dipakai oleh About dan plakat Home K9b. HTML build ID/EN memperlihatkan 13 logo di masing-masing tempat. Nama yang tersimpan untuk “kringme” adalah “Kringmie”.
+- Hapus kedua entri dari daftar bersama. Rapikan baris terakhir pada plakat dan kisi About agar 11 logo tersisa tersebar rapi. Perbarui ekspektasi `tools/render/issue34.mjs` dan `tools/legal/tentang-qa.mjs`. Periksa plakat live, stills dengan overlay HTML, dan tampilan tumpuk pada HP dan desktop.
+
+#### 3. Lencana Official Partner Odoo
+
+- Lencana ada di `AboutPage.tsx` dan footer global `Footer.tsx`. HTML build menunjukkan keduanya di About dan satu lencana footer di halaman lain yang diperiksa.
+- Hapus kedua blok, rapikan kisi footer dan bagian “Dipercaya oleh”, lalu bersihkan terjemahan dan referensi aset lencana yang sudah tak dipakai. Periksa ID/EN pada HP dan desktop agar footer dan Kantor mini tetap tersusun rapi.
+
+#### 4. Etalase Artikel
+
+- Pustaka menggunakan kamera bersama dari `world/meja/kamera.ts` dengan proyeksi ulang untuk mengunci bibir meja. Teks hero adalah HTML di atas kanvas. Tombol X berada di posisi tetap di viewport, terpisah dari kartu pinjam.
+- Turunkan posisi kamera, setel ulang sudut bidik, dan sesuaikan tata letak hero agar kepala dan bahu Andi berada di atas area tulisan pada HP. Di layar lebar, tempatkan karakter dan judul di area masing-masing. Kalibrasikan kamera dan posisi teks secara bersamaan agar meja tetap masuk frame.
+- Tempelkan X di pojok kanan atas kartu pinjam. Saat kartu diganti oleh hasil, tampilkan tindakan tutup pada panel hasil. Uji tombol sentuh, `Escape`, fokus kembali ke pemicu, dan akses ke kontrol formulir saat keyboard HP terbuka. [Panduan keyboard dan tombol tutup W3C](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
+- Jalankan QA Pustaka dengan dan tanpa WebGL. Bandingkan hero dan alur pencarian pada HP, tablet, dan desktop dalam ID/EN.
+
+#### 5. Etalase Solusi
+
+- Solusi memakai kamera yang sama dengan Pustaka. X pada mode Cari menempel ke viewport, dan gaya `.panel-close` juga dipakai oleh mode Kartu. Set toko sudah punya mesin kasir, rak stok, dan lampu. Papan HTML fallback bertuliskan “Kreatekno Solution Shop” dan set WebGL belum memiliki papan nama.
+- Terapkan framing seperti Artikel, lalu ukur dengan tinggi dan pose Heru. Pastikan kepala dan bahu berada di atas tulisan di HP. Tempelkan X pada struk Cari dan sediakan tombol tutup pada panel hasil. Uji struk yang dapat digulir, layar pendek, dan mode Kartu karena berbagi gaya tombol.
+- Tambahkan papan “Kreatekno Supermarket” di area kasir dengan bahasa visual papan Perpustakaan. Tampilkan nama yang sama di fallback. Usulan properti awal ialah pemindai barcode dan satu-dua barang kecil. Gunakan antrean pose Heru untuk gerak idle pendek memindai barang, dengan gerak berhenti saat pencarian, kartu, interaksi karakter, panggung keluar layar, atau `prefers-reduced-motion` aktif.
+- Ganti “Mulai Cari” dan “Mulai Kartu” di blok “Belum tahu mulai dari mana?” dengan satu `WhatsAppButton` berlabel “Konsultasi gratis” dan sesuaikan teks pengantarnya. Gunakan QA Etalase untuk mengecek kamera, properti, klik WhatsApp, batas performa, serta alur Cari dan Kartu.
+
+#### 6. Teks “angka contoh” dan “kutipan contoh” di detail Solusi
+
+- `SolutionDetail.tsx` menampilkan kedua label dari `detail-copy.ts` di mode Baca. Mode Tonton punya teks serupa di `CeritaScroll.tsx` dan salinan per cerita, sehingga satu perubahan komponen belum mencakup semuanya.
+- Hapus frasa yang diminta dan padanan EN. Tinjau asal angka dan kutipan sebelum tayang. Untuk data ilustratif yang belum punya sumber, gunakan deskripsi hasil kualitatif di Baca dan pertahankan konteks “Simulasi alur” untuk data yang diperlukan oleh adegan Tonton. Gunakan angka dan kutipan sebagai bukti hasil jika sumber dan izin publikasinya tersedia.
+- Audit 17 detail dalam ID/EN, mencakup Baca dan Tonton, judul hasil, atribusi kutipan, dan celah spasi setelah penghapusan teks.
+
+#### 7. About dimulai dari Sekilas Kreatekno
+
+- Blok “Partner AI untuk UMKM” di `AboutPage.tsx` saat ini memuat H1, gambar fasad, daftar singkat, dan dua CTA. “Sekilas Kreatekno” berada tepat di bawahnya sebagai awal bagian cerita.
+- Hapus seluruh blok hero. Jadikan judul bagian Sekilas sebagai H1, atur jarak awal di bawah navbar, dan bersihkan gaya serta salinan khusus hero. Periksa urutan heading, metadata halaman, dan konten pertama pada HP dan desktop di kedua bahasa.
+
+#### 8. CTA “Ketemu langsung”
+
+- Ada dua tombol dengan `intent="meet"`, keduanya di About. Tombol pertama hilang bersama hero dan tombol kedua ada di kartu kantor. Kebijakan Privasi ID/EN juga menyebut tombol tersebut secara eksplisit.
+- Hapus CTA kartu kantor, lalu cek pemakaian `WaIntent`, label dan pesan WhatsApp yang terkait sebelum membersihkannya. Selaraskan penyebutan nama tombol di Kebijakan Privasi. Uji semua CTA konsultasi yang terlihat dan cek transisi kartu alamat setelah tombol dihapus.
+
+#### 9. Item navbar “Cara kerja”
+
+- Menu header desktop, menu HP, dan footer memakai `NAV_ITEMS`. Tautannya menuju `/#cara-kerja` yang diproses oleh `HomeTake.tsx`.
+- Keluarkan item dari daftar yang dirender header desktop dan menu HP, termasuk daftar menu fallback. Batasi perubahan ke navbar agar footer dan tautan langsung ke beat Home tetap bisa dipakai. Periksa navigasi keyboard, tata letak pada ambang desktop/HP, dan label “How it works” pada versi EN.
+
+Urutan pengerjaan yang diusulkan. Mulai pengukuran HP untuk item 1 sejak awal. Kerjakan perubahan konten dan navigasi item 2, 3, 6, 7, 8, dan 9 dalam satu tahap. Kerjakan item 4 dan 5 bersama karena berbagi kamera serta pola pencarian. Akhiri dengan build produksi dan QA ID/EN pada viewport HP, tablet, dan desktop.
+
+### 2026-11-29 (Perbaikan item 1: lintasan burung Home)
+
+- `site/world/sets/sky.ts` menyimpan jarak terbang setiap burung. Resize menyesuaikan batas dan kecepatan lintasan. Jarak yang sudah ditempuh dan dorongan saat scroll K0–K1 dipertahankan. `site/world/index.ts` menjalankan animasi setelah kamera aktif diperbarui dan membatasi langkah gerak setelah jeda render.
+- Burung kembali ke awal lintasan ketika titik sebelum dan sesudah perpindahan beserta sayap berada di luar kamera aktif. Batas lintasan dihitung dengan bidang pandang kamera K0 agar burung yang posisi awalnya terpotong di HP sempit tetap punya lintasan yang sesuai.
+- Uji simulasi resize 412×915 → 412×855 pada detik 49,25. Sebelum perbaikan, posisi burung kedua mundur 6,569 m dalam satu frame. Pada versi baru, burung maju 0,011 m. Simulasi 65 detik per skenario di delapan viewport pada 30 dan 20 fps mencakup perubahan tinggi layar, scroll K0–K1 bolak-balik, dan jeda render. Seluruh 381 pengulangan lintasan terjadi di luar bidang pandang.
+- Playwright pada Home EN menguji viewport 412×915 dan 375×812 (`?hemat`), masing-masing dengan empat perubahan tinggi, serta desktop 1280×720 (`?hemat`, GPU). Ketiganya lulus scroll turun-naik. Seluruh 13 pengulangan lintasan yang terekam terjadi di luar frame. Preview dev ID mengalami redirect berulang sehingga pengujian browser memakai Home EN, yang memuat dunia 3D yang sama.
+- `npm run typecheck`, ESLint dan Prettier untuk kedua berkas kode lulus. Tes di HP fisik masih diperlukan untuk mengonfirmasi gejala awal.
+
+### 2026-11-29 (Perbaikan item 2: logo di About dan papan Home)
+
+- Dance School dan Kringmie dikeluarkan dari `site/lib/clients.ts`, sumber 11 logo di bagian “Dipercaya oleh” pada About dan papan depan kantor Home K9b. Plakat portrait menampilkan 6+5 logo. Untuk plakat desktop dan mode tumpuk, baris terakhir dipusatkan. Baris terakhir About juga dipusatkan pada susunan 2, 3, dan 5 kolom.
+- Build produksi, ESLint, Prettier, sintaks kedua skrip QA, dan `git diff --check` lulus. Keempat HTML Home dan About ID/EN dari build memuat 11 logo dan tidak memuat kedua nama yang dihapus. Ekspektasi jumlah dan nama diperbarui pada `tools/render/issue34.mjs` dan `tools/legal/tentang-qa.mjs`.
+- Playwright memverifikasi enam kombinasi About (HP, tablet, desktop × ID/EN) dan delapan kombinasi fallback Home (HP dan desktop × stills tanpa WebGL dan mode tumpuk × ID/EN). Baris terakhir terpusat dengan selisih maksimal 0,5 px. Pada delapan kombinasi plakat 3D K9b (empat viewport × ID/EN), semua 11 logo dimuat dan berada di dalam batas panel.
+- Preview lokal mengalami redirect berulang dan sesekali reset saat memproses rute yang ditulis ulang oleh proxy. Playwright memakai dokumen HTML yang dihasilkan build pada rute tersebut. Skrip plakat lama masih menandai urutan batas panel desktop dan ukuran teks checklist tablet. Pengukuran A/B menunjukkan batas atas panel logo dan batas bawah panel teks desktop sama persis dengan susunan awal 13 logo, lalu verifikasi difokuskan pada area logo.
+
+### 2026-11-29 (Perbaikan item 4 dan 5: Etalase Artikel dan Solusi)
+
+- Kamera hero kedua etalase turun. Kanvas diberi area sendiri di atas tulisan pada lebar hingga 960 px. Di desktop, tulisan dan karakter berdampingan. Bibir meja tetap 8 px dari tepi area 3D.
+- X menempel pada struk Cari atau kartu Tanya pustakawan, lalu berpindah ke panel hasil saat pencarian dijalankan. Fokus kembali ke tombol pembuka saat ditutup. Tombol Escape juga menutup ringkasan terpilih sebelum menutup pencarian. Formulir yang tertutup di dunia 3D dikeluarkan dari urutan Tab.
+- Meja Solusi memakai papan “Kreatekno Supermarket” dengan gaya papan Perpustakaan. Heru mengangkat kotak barang, melewatkannya di pemindai, dan meletakkannya kembali saat etalase sedang diam. Pemindai dan kantong belanja terlihat di area kasir. Aksi berhenti saat panggung keluar layar, masuk Cari/Kartu, kasir diklik, atau reduced motion aktif.
+- Blok “Belum tahu mulai dari mana?” memakai satu tombol “Konsultasi gratis” yang membuka opsi kontak Solusi, termasuk WhatsApp. Jalur Kartu tetap tersedia di hero. Skrip QA dan render memakai selector baru untuk tombol pencarian ulang dan X.
+- Build produksi dengan 75 halaman, TypeScript, ESLint, Prettier, dan sintaks delapan skrip QA lulus. Playwright memeriksa 20 kombinasi hero (dua etalase × ID/EN × lima viewport), 12 alur pencarian termasuk empat fallback tanpa WebGL, dan empat skenario viewport dipendekkan saat formulir digulir. Ukuran terkecil 320×568. Semua hero lulus anggaran < 60 draw call dan < 80 ribu segitiga. Puncak yang teramati 54 draw call dan 28.206 segitiga.
+- Di browser, gerak pemindai Heru terlihat dan berhenti saat masuk Cari atau mengaktifkan reduced motion. CTA membuka opsi kontak ID/EN, dan Kartu tetap bisa dibuka dari hero. Render kedua etalase pada 390×844 diperiksa secara visual. Uji memakai HTML build untuk melewati redirect berulang pada preview lokal. HP fisik masih belum diuji.
+
+### 2026-11-30 (Lebar tombol konsultasi etalase Artikel)
+
+- Tombol “Konsultasi gratis” pada bagian bawah Artikel diratakan ke kiri di dalam grid agar lebarnya mengikuti isi seperti di Solusi. Pada viewport 390 px, lebar tombol Artikel turun dari 358 px menjadi 195,52 px.
+- Playwright lewat server port 3300 mengukur kedua tombol pada viewport 320, 390, 768, dan 1280 px. Ukurannya sama di tiap bahasa, yaitu 195,52 × 48 px di ID dan 203,42 × 48 px di EN. Build produksi dan Prettier lulus. Server port 3300 dimuat ulang dengan build ini.
+
+### 2026-11-30 (Gerak tangan kasir di atas pemindai)
+
+- Pada lintasan lama, pergelangan terlalu rendah saat Heru menyilang ke pemindai. Uji geometri pada 60 fps mencatat 43 frame dengan tangan, lengan, atau kotak yang berpotongan dengan pemindai.
+- Heru sekarang mengangkat tangan dari belakang meja, meraih kotak dari atas, mengangkatnya, memindai, lalu mengembalikannya sebelum menarik tangan. Kotak baru mengikuti tangan setelah diangkat. Lampu menyala saat kotak berada di atas pemindai. Saat Heru disentuh di tengah gerakan, kepala dan wajah bereaksi sementara tangan menyelesaikan urutan.
+- Simulasi rig asli pada 12, 20, 30, dan 60 fps memeriksa jaring tangan dan lengan serta batas kotak terhadap pemindai dan permukaan meja. Semua skenario lulus, termasuk sentuhan saat memindai pada 20 dan 60 fps. Celah terkecil antara kotak dan pemindai yang terukur sekitar 37 mm.
+- Build produksi, ESLint, dan Prettier lulus. Playwright lewat port 3300 memeriksa urutan gerak di 390×844 dan 1280×720. Sentuhan saat memindai menjaga pegangan kotak, reduced motion mengembalikan Heru ke pose diam, dan mode Cari menyembunyikan properti kasir. Frame pemindaian diperiksa secara visual di kedua viewport. Server port 3300 aktif dengan build terbaru.
+
+### 2026-11-30 (Kasir memindai kotak dengan dua tangan)
+
+- Heru mulai dari pose diam, mengapit sisi kiri dan kanan kotak, mengangkatnya ke pemindai, lalu meletakkannya di depan tas belanja. Kedua telapak dan kotak mengikuti satu lintasan. Setelah dilepas, kotak tetap di tempat hingga halaman dimuat ulang.
+- Simulasi pada 12, 20, 30, dan 60 fps memeriksa tangan, lengan, serta kotak terhadap pemindai, meja, dan tas. Seluruh lintasan bebas benturan, termasuk saat Heru disentuh di tengah pemindaian. Jarak terdekat kotak ke bagian atas pemindai sekitar 14 cm saat melintas.
+- Build produksi, ESLint, dan Prettier lulus. Playwright pada 390×844 dan 1280×720 memeriksa pegangan, lampu pemindai, penempatan akhir, dan mode Cari. Pengujian juga mengonfirmasi kotak tetap di tempat saat kembali dari Cari dan reduced motion melewati gerakan. Frame pemindaian dan penempatan diperiksa secara visual di kedua viewport. Preview port 3300 aktif.
+
+### 2026-11-30 (Pemulihan gerakan kasir awal)
+
+- Dua revisi gerakan kasir dibatalkan sesuai permintaan. Pose tangan kanan, jeda pengulangan, posisi awal kotak dan tas, serta interaksi sentuhan dipulihkan dari catatan implementasi Etalase Solusi. Kotak kembali ke posisi awal setiap siklus. Lintasan asli juga memulihkan kemungkinan tangan berpotongan dengan pemindai.
+- Build produksi, ESLint, dan Prettier lulus. Playwright mengonfirmasi urutan pemindaian dan pengembalian kotak pada 390×844 dan 1280×720. Mode Cari diuji di ukuran HP, sedangkan pengulangan dan reduced motion diuji di desktop. Preview port 3300 aktif.
+
+### 2026-11-30 (Perbaikan item 3, 6, 7, 8, dan 9)
+
+- Lencana Official Partner Odoo dihapus dari Tentang dan footer global. Kisi footer dirapikan agar logo, tautan, kontak, dan kantor mini tetap tersusun.
+- Bagian Sekilas Kreatekno menjadi pembuka dan judul utama halaman Tentang. CTA Ketemu langsung dihapus bersama label dan pesan WhatsApp-nya. Penyebutan tombol di Kebijakan Privasi ID/EN disesuaikan. [Panduan hierarki judul W3C](https://www.w3.org/WAI/tutorials/page-structure/headings/)
+- Detail Solusi menghapus blok angka dan kutipan contoh di bagian Baca. Ringkasan hasil dan tabel sebelum–sesudah menyampaikan perubahan secara kualitatif. Bagian Tonton memakai konteks simulasi untuk adegan dan angka yang ditampilkan.
+- Tautan Cara kerja dihapus dari navbar desktop dan menu HP. Footer tetap dapat membawa pengunjung ke bagian Cara kerja di Home.
+- Build produksi 75 halaman, TypeScript, ESLint, Prettier, dan 31 tes logika Solusi lulus. Playwright memeriksa 34 halaman detail, mencakup 17 solusi dalam ID dan EN. Halaman Tentang dan navbar diuji dalam kedua bahasa pada lebar 375, 768, 960, 961, dan 1280 px. Kantor mini footer, tautan konsultasi, penutupan menu dengan Escape, dan kedua halaman Kebijakan Privasi juga diperiksa. Preview port 3300 aktif.

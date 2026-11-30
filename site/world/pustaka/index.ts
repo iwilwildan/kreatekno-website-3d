@@ -9,6 +9,7 @@ import { applyPose } from "../cast/poses";
 import { PUSTAKAWAN_POSES, type PustakawanPoseName } from "../cast/pustakawanPose";
 import {
   applyCamera,
+  DESK_COMPACT_WIDTH,
   focusCameraTarget,
   heroCameraTarget,
   LIP_GAP,
@@ -146,7 +147,9 @@ export function mountPustakaWorld(
   let raf = 0;
   let force = true;
   let firstFrame = true;
-  const initial = heroCameraTarget(stage.getBoundingClientRect().height || 700, innerWidth <= 760);
+  const deskStage = stage.querySelector<HTMLElement>(".pustaka-stage") ?? stage;
+  const heroRect = () => (innerWidth <= DESK_COMPACT_WIDTH ? deskStage : stage).getBoundingClientRect();
+  const initial = heroCameraTarget(heroRect().height || 700, innerWidth <= DESK_COMPACT_WIDTH);
   const cameraState = { pos: initial.pos.clone(), look: initial.look.clone(), fov: initial.fov };
 
   const size = () => {
@@ -166,7 +169,7 @@ export function mountPustakaWorld(
   const rect = () =>
     focus
       ? { left: 0, top: 0, right: innerWidth, bottom: innerHeight, width: innerWidth, height: innerHeight }
-      : stage.getBoundingClientRect();
+      : heroRect();
   const prepareLayoutCamera = (phone = innerWidth <= 760) => {
     applyCamera(layoutCamera, phone ? servedPhoneCameraTarget() : focusCameraTarget(false), innerWidth / innerHeight);
     layoutCamera.updateMatrixWorld(true);
@@ -224,7 +227,6 @@ export function mountPustakaWorld(
   const handL = new THREE.Vector3(),
     handR = new THREE.Vector3(),
     face = new THREE.Vector3();
-  const signEdge = new THREE.Vector3();
   const inHands = new THREE.Object3D();
   const onDesk = new THREE.Object3D();
   onDesk.position.set(2.5, 1.075, -2.2);
@@ -290,7 +292,7 @@ export function mountPustakaWorld(
         ? phone && mode === "tanya" && books.hasVisible
           ? servedPhoneCameraTarget()
           : focusCameraTarget(phone)
-        : heroCameraTarget(r.height, phone);
+        : heroCameraTarget(r.height, innerWidth <= DESK_COMPACT_WIDTH);
       const amount = firstFrame || reducedQuery.matches ? 1 : 1 - Math.exp(-dt * 3.4);
       cameraState.pos.lerp(target.pos, amount);
       cameraState.look.lerp(target.look, amount);
@@ -328,9 +330,7 @@ export function mountPustakaWorld(
       for (const thing of desk.clutter) thing.visible = !(focus && books.hasVisible);
       placeBook(dt, firstFrame || reducedQuery.matches);
       placeStamp(dt, firstFrame || reducedQuery.matches);
-      // the sign shows whole or not at all: on phones the copy lies over it, on narrow tablets it runs off screen
-      signEdge.set(desk.sign.position.x + 0.85, desk.sign.position.y, desk.sign.position.z).project(camera);
-      desk.sign.visible = !phone && signEdge.x < 1 - 16 / (r.width / 2);
+      desk.sign.frame(camera, !focus && innerWidth <= DESK_COMPACT_WIDTH, !focus || !phone);
       renderer.render(scene, camera);
       restore();
     }
@@ -361,6 +361,7 @@ export function mountPustakaWorld(
         head: tokoh.head,
         librarianScreen: tokoh.chestOnScreen(r, camera),
         headScreen: at(tokoh.hitHead.position),
+        signVisible: desk.sign.mesh.visible && visible,
         focus,
         turn: librarian.mesh.rotation.y,
         books: {
@@ -508,7 +509,7 @@ export function mountPustakaWorld(
   // the sign in the page's mono font once it has loaded
   void document.fonts?.load(`900 112px ${opts.font}`).then(() => {
     if (disposed) return;
-    desk.drawSign(opts.font);
+    desk.sign.draw(opts.font);
     force = true;
   });
 

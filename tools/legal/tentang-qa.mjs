@@ -1,7 +1,7 @@
 // 14B QA: Tentang / About. One H1, no sideways scroll, sections in order, team portraits and client logos load,
 // canonical + hreflang, JSON-LD AboutPage (3 founders) + BreadcrumbList, WhatsApp buttons carry their section, no
 // em dash, no cookies or storage, reveal animation never hides content (reduced motion and after scrolling), axe on
-// main + footer, console clean. Home plaque (K9b) still lists the 13 logos and links here.
+// main + footer, console clean. Home plaque (K9b) lists the same client logos and links here.
 // Usage: BASE=http://localhost:3000 node tools/legal/tentang-qa.mjs <output directory>
 // (screenshots stay in that directory, never in the repo)
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -26,8 +26,18 @@ const check = (name, ok, detail = "") =>
   report.checks.push({ name, ok: Boolean(ok), detail });
 
 const PAGES = [
-  { locale: "id", path: "/tentang", other: "/en/about" },
-  { locale: "en", path: "/en/about", other: "/tentang" },
+  {
+    locale: "id",
+    path: "/tentang",
+    other: "/en/about",
+    title: "Sekilas Kreatekno",
+  },
+  {
+    locale: "en",
+    path: "/en/about",
+    other: "/tentang",
+    title: "Kreatekno at a glance",
+  },
 ];
 const VIEWPORTS = [
   { width: 360, height: 740 },
@@ -36,7 +46,9 @@ const VIEWPORTS = [
   { width: 1280, height: 720 },
   { width: 1440, height: 900 },
 ];
-const SECTIONS = 8; // story, team, belief, services, process, trusted, office, cta (h2)
+const SECTIONS = 9; // why, legal, team, belief, services, process, trusted, office, cta (h2)
+const LOGO_COUNT = 11;
+const removedClient = /^(Dance School|Kringmie)$/;
 
 const browser = await launch({ gpu: false });
 
@@ -87,6 +99,9 @@ for (const pg of PAGES) {
       );
       return {
         h1: document.querySelectorAll("h1").length,
+        firstSectionTitle: main
+          .querySelector(".about > :first-child h1")
+          ?.textContent.trim(),
         h2: main.querySelectorAll("h2").length,
         overflow: document.documentElement.scrollWidth - window.innerWidth,
         canonical: document.querySelector('link[rel="canonical"]')?.href || "",
@@ -97,7 +112,10 @@ for (const pg of PAGES) {
         founders: about?.mainEntity?.founder?.map((f) => f.name) || [],
         team: imgs(".about-team-photo img"),
         logos: imgs(".about-logos img"),
-        facade: imgs(".about-facade img"),
+        clientNames: [
+          ...document.querySelectorAll(".about-logos li > span"),
+        ].map((name) => name.textContent.trim()),
+        partnerBadges: document.querySelectorAll('img[alt="Odoo"]').length,
         wa: [...main.querySelectorAll("a[data-contact]")].map(
           (a) => `${a.dataset.src}:${a.dataset.intent}`,
         ),
@@ -110,6 +128,11 @@ for (const pg of PAGES) {
     });
 
     check(`${tag} one h1`, info.h1 === 1, String(info.h1));
+    check(
+      `${tag} opens with the company overview`,
+      info.firstSectionTitle === pg.title,
+      info.firstSectionTitle,
+    );
     check(`${tag} sections`, info.h2 === SECTIONS, String(info.h2));
     check(
       `${tag} no sideways scroll`,
@@ -142,22 +165,19 @@ for (const pg of PAGES) {
     );
     check(
       `${tag} logos`,
-      info.logos.length === 13 && info.logos.every((i) => i.ok),
+      info.logos.length === LOGO_COUNT &&
+        info.logos.every((i) => i.ok) &&
+        !info.clientNames.some((name) => removedClient.test(name)),
       `${info.logos.filter((i) => i.ok).length}/${info.logos.length}`,
     );
     check(
-      `${tag} facade`,
-      info.facade.every((i) => i.ok && i.alt),
-      JSON.stringify(info.facade),
+      `${tag} partner badges removed`,
+      info.partnerBadges === 0,
+      String(info.partnerBadges),
     );
     check(
       `${tag} whatsapp buttons`,
-      [
-        "about-hero:chat",
-        "about-hero:meet",
-        "about-office:meet",
-        "about-cta:chat",
-      ].every((w) => info.wa.includes(w)),
+      info.wa.join() === "about-cta:chat",
       info.wa.join(", "),
     );
     check(`${tag} no em dash`, info.emDash === 0, String(info.emDash));
@@ -253,7 +273,7 @@ for (const pg of PAGES) {
   }
 }
 
-// Home plaque (K9b) after the CLIENTS move: still 13 logos and a link to About
+// Home plaque (K9b) uses the client roster from About and links to that page.
 {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 720 },
@@ -266,7 +286,7 @@ for (const pg of PAGES) {
       (a) => new URL(a.href).pathname === "/tentang",
     ),
   }));
-  check("home plaque logos", plaque.logos === 13, String(plaque.logos));
+  check("home plaque logos", plaque.logos === LOGO_COUNT, String(plaque.logos));
   check("home plaque links to /tentang", plaque.link);
   await context.close();
 }

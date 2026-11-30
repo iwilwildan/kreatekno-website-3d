@@ -69,7 +69,7 @@ export const orderGrupStory: Cerita = {
       {
         id: ids[7],
         rail: "Hasil",
-        eyebrow: "Hasil · angka contoh",
+        eyebrow: "Hasil simulasi",
         title: "Staf berhenti mengetik ulang dan punya waktu untuk pelanggan.",
         body: "Angka yang tampil adalah contoh sampai data klien boleh ditampilkan.",
       },
@@ -144,7 +144,7 @@ export const orderGrupStory: Cerita = {
           { label: "Total nilai", value: "Rp14,2 jt" },
         ],
       },
-      sample: "Angka contoh",
+      sample: "Simulasi",
     },
   },
   en: {
@@ -202,7 +202,7 @@ export const orderGrupStory: Cerita = {
       {
         id: ids[7],
         rail: "Result",
-        eyebrow: "Result · sample figures",
+        eyebrow: "Simulation results",
         title: "The admin stops retyping and has more time for customers.",
         body: "The figures remain examples until client data is approved for display.",
       },
@@ -277,7 +277,7 @@ export const orderGrupStory: Cerita = {
           { label: "Total value", value: "Rp14.2m" },
         ],
       },
-      sample: "Sample figures",
+      sample: "Simulation",
     },
   },
 };

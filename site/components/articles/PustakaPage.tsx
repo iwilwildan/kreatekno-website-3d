@@ -3,6 +3,7 @@
 import { ArrowRight, BookOpenText, Clock, MagnifyingGlass, Sparkle, X } from "@phosphor-icons/react/ssr";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { DeskSearchClose } from "@/components/layout/DeskSearchClose";
 import { RakTrack } from "@/components/solusi/RakTrack";
 import type { ArticleKey } from "@/content/articles/slugs";
 import { Link } from "@/i18n/navigation";
@@ -40,6 +41,8 @@ export function PustakaPage({ books, children }: { books: ShelfBook[]; children:
   const [served, setServed] = useState(false);
   const [worldReady, setWorldReady] = useState(false);
   const hero = useRef<HTMLElement>(null);
+  const searchTrigger = useRef<HTMLButtonElement>(null);
+  const restoreSearchFocus = useRef(false);
   const world = useRef<PustakaWorld | null>(null);
 
   useEffect(() => {
@@ -93,6 +96,10 @@ export function PustakaPage({ books, children }: { books: ShelfBook[]; children:
 
   useEffect(() => {
     world.current?.setMode(mode);
+    if (mode === "shop" && restoreSearchFocus.current) {
+      restoreSearchFocus.current = false;
+      searchTrigger.current?.focus();
+    }
   }, [mode]);
 
   const openTanya = () => {
@@ -100,9 +107,9 @@ export function PustakaPage({ books, children }: { books: ShelfBook[]; children:
     window.location.hash = "tanya";
   };
   const closeTanya = () => {
+    restoreSearchFocus.current = true;
     history.pushState(null, "", window.location.pathname + window.location.search);
     window.dispatchEvent(new PopStateEvent("popstate"));
-    window.scrollTo(0, 0);
   };
 
   return (
@@ -115,7 +122,7 @@ export function PustakaPage({ books, children }: { books: ShelfBook[]; children:
           <h1 id="pustaka-h">{t("heading")}</h1>
           <p className="pustaka-lead">{t("lead")}</p>
           <div className="pustaka-actions">
-            <button type="button" className="pustaka-button is-primary" onClick={openTanya}>
+            <button ref={searchTrigger} type="button" className="pustaka-button is-primary" onClick={openTanya}>
               <MagnifyingGlass aria-hidden weight="bold" /> {tl("ask")}
             </button>
             <a className="pustaka-button is-paper" href="#rak">
@@ -151,7 +158,9 @@ export function PustakaPage({ books, children }: { books: ShelfBook[]; children:
 
       {children}
 
-      {mode === "tanya" && <TanyaPanel books={books} onClose={closeTanya} onServed={setServed} world={world} />}
+      {mode === "tanya" && (
+        <TanyaPanel books={books} onClose={closeTanya} onServed={setServed} world={world} worldReady={worldReady} />
+      )}
     </div>
   );
 }
@@ -232,11 +241,13 @@ function TanyaPanel({
   onClose,
   onServed,
   world,
+  worldReady,
 }: {
   books: ShelfBook[];
   onClose: () => void;
   onServed: (served: boolean) => void;
   world: React.RefObject<PustakaWorld | null>;
+  worldReady: boolean;
 }) {
   const t = useTranslations("pages.articles");
   const tl = useTranslations("pages.articles.library");
@@ -251,6 +262,7 @@ function TanyaPanel({
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
+  const searchAgain = useRef(false);
   useEffect(() => {
     closeRef.current = onClose;
   }, [onClose]);
@@ -265,7 +277,7 @@ function TanyaPanel({
   useEffect(() => {
     heading.current?.focus();
     const close = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
       if (selectedRef.current !== null) {
         setSelected(null);
         world.current?.selectBook(null);
@@ -287,8 +299,15 @@ function TanyaPanel({
 
   // After each question, bring the result bar into view (on phones it sits below the card).
   useEffect(() => {
-    if (!asked) return;
+    if (!asked) {
+      if (searchAgain.current) {
+        searchAgain.current = false;
+        input.current?.focus();
+      }
+      return;
+    }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    results.current?.focus({ preventScroll: true });
     results.current?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" });
   }, [asked]);
 
@@ -296,11 +315,11 @@ function TanyaPanel({
   const shown = result ? (result.total ? result.items : books) : [];
 
   const again = () => {
+    searchAgain.current = true;
     setAsked(null);
     setSelected(null);
     onServed(false);
     world.current?.askAgain();
-    input.current?.focus();
   };
   const selectBook = (index: number | null) => {
     setSelected(index);
@@ -310,9 +329,6 @@ function TanyaPanel({
 
   return (
     <section className="focus-panel tanya-panel" aria-labelledby="tanya-h">
-      <button type="button" className="panel-close" onClick={onClose} aria-label={tl("close")}>
-        <X aria-hidden />
-      </button>
       <div className="focus-heading">
         <p className="pustaka-kicker">{tl("eyebrow")}</p>
         <h2 id="tanya-h" ref={heading} tabIndex={-1}>
@@ -324,6 +340,7 @@ function TanyaPanel({
       <search>
         <form
           className="kartu-pinjam"
+          inert={worldReady && !!asked}
           onSubmit={(event) => {
             event.preventDefault();
             const question = { term, topic };
@@ -339,10 +356,11 @@ function TanyaPanel({
             );
           }}
         >
-          <header>
+          <header className="desk-search-heading">
             <b>{tl("cardLibrary")}</b>
             <span>{tl("cardLine", { name: "Andi" })}</span>
             <small>{tl("cardNo", { no: String(cardNo).padStart(4, "0") })}</small>
+            {!result && <DeskSearchClose label={tl("close")} onClose={onClose} />}
           </header>
           <label className={term ? "active" : ""}>
             <span>{tl("term")}</span>
@@ -380,14 +398,17 @@ function TanyaPanel({
 
       {result && (
         <div className="tanya-results">
-          <div className="result-bar" ref={results}>
-            <div>
+          <div className="result-bar" ref={results} tabIndex={-1}>
+            <div className="desk-result-info">
               <b>{result.total ? tl("found", { count: result.total }) : tl("empty")}</b>
               <span>{result.total ? tl("foundBody") : tl("emptyBody")}</span>
             </div>
-            <button type="button" onClick={again}>
-              {tl("again")}
-            </button>
+            <div className="desk-result-actions">
+              <button className="search-again" type="button" onClick={again}>
+                {tl("again")}
+              </button>
+              <DeskSearchClose label={tl("close")} onClose={onClose} />
+            </div>
           </div>
           {!result.total && (
             <h3 className="tanya-all">

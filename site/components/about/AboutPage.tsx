@@ -21,7 +21,6 @@ import { aboutPageJsonLd, absoluteUrl, breadcrumbJsonLd } from "@/lib/seo";
 import { COMPANY, OFFICE_ADDRESS } from "@/lib/site";
 import "./about.css";
 
-const FACTS = ["registered", "based", "free", "payment"] as const;
 /** Company Profile Kreatekno 2026 (Sekilas, Visi Misi & Nilai, Layanan, Tim, Lampiran Legalitas). */
 const FACT_ROWS = ["entity", "brand", "legal", "seat", "area", "field"] as const;
 const LEGAL = [
@@ -45,67 +44,25 @@ const TEAM = [
   { key: "riandi", name: "Riandi Darman" },
   { key: "heru", name: "Heru Nuraditya", founder: true },
 ] as const;
-const PARTNER = { src: "/brand/partners/odoo-logo.png", alt: "Odoo", width: 625, height: 200 };
-
-/**
- * Tentang / About (tahap 14B, isi dari Company Profile 2026), plain HTML: hero with the Kreatekno facade still
- * (K5a.6), Sekilas (facts, why we exist, legal), team group photo, vision, mission and values on navy, services, how
- * we work (Home's Cara kerja copy), Trusted By, then the office and the final CTA.
- */
+/** Company overview, team, services, clients and office from the 2026 Company Profile. */
 export async function AboutPage() {
   const locale = await getLocale();
   const t = await getTranslations("pages.about");
   const tHome = await getTranslations("home");
-  const tFooter = await getTranslations("footer");
   const tLegal = await getTranslations("legal");
   const tCta = await getTranslations("cta");
   const city = `${COMPANY.address.addressLocality}, ${COMPANY.address.addressRegion} ${COMPANY.address.postalCode}`;
 
   return (
     <div className="about">
-      <header className="about-hero">
-        <div className="about-inner about-hero-grid">
-          <div className="about-hero-copy">
-            <p className="about-kicker">{t("kicker")}</p>
-            <h1 className="about-title">{t("title")}</h1>
-            <p className="about-lead">{t("lead")}</p>
-            <ul className="about-facts">
-              {FACTS.map((fact) => (
-                <li key={fact}>
-                  <Check aria-hidden weight="bold" className="about-facts-icon" />
-                  {tHome(`about.${fact}`)}
-                </li>
-              ))}
-            </ul>
-            <div className="about-actions">
-              <WhatsAppButton section="about-hero" />
-              <WhatsAppButton section="about-hero" intent="meet" variant="line" className="text-navy" />
-            </div>
-          </div>
-          <figure className="about-facade">
-            <picture>
-              <source media="(max-width: 639px)" srcSet="/stills/hp/k5a.6.webp" />
-              <img
-                src="/stills/pc/k5a.6.webp"
-                alt={t("facadeAlt")}
-                width={1600}
-                height={900}
-                fetchPriority="high"
-                decoding="async"
-              />
-            </picture>
-          </figure>
-        </div>
-      </header>
-
       <section className="about-section about-story" aria-labelledby="about-story">
         <div className="about-inner">
           <div className="about-split">
             <div>
-              <p className="about-kicker">{t("story.kicker")}</p>
-              <h2 id="about-story" className="about-h2">
+              <h1 id="about-story" className="about-title">
                 {t("story.title")}
-              </h2>
+              </h1>
+              <p className="about-intro">{t("story.subtitle")}</p>
             </div>
             <div className="about-story-text">
               <p>{t("story.p1")}</p>
@@ -123,7 +80,7 @@ export async function AboutPage() {
 
           <div className="about-why about-reveal">
             <div className="about-why-stat">
-              <h3 className="about-why-title">{t("story.why.title")}</h3>
+              <h2 className="about-why-title">{t("story.why.title")}</h2>
               <p className="about-why-num">{t("story.why.stat")}</p>
               <p>{t("story.why.statBody")}</p>
             </div>
@@ -132,7 +89,7 @@ export async function AboutPage() {
             </div>
           </div>
 
-          <h3 className="about-legal-title">{t("story.legalTitle")}</h3>
+          <h2 className="about-legal-title">{t("story.legalTitle")}</h2>
           <ul className="about-legal">
             {LEGAL.map(({ key, Icon }) => (
               <li key={key}>
@@ -281,20 +238,11 @@ export async function AboutPage() {
 
       <section className="about-section about-trusted" aria-labelledby="about-trusted">
         <div className="about-inner">
-          <div className="about-trusted-head">
-            <div>
-              {/* the same label as the Home plaque (`home.about.trusted`, Home copy v4) */}
-              <h2 id="about-trusted" className="about-h2">
-                {tHome("about.trusted")}
-              </h2>
-              <p className="about-intro">{t("trusted.body")}</p>
-            </div>
-            <div className="about-partner">
-              <p>{tFooter("partner")}</p>
-              <span className="about-partner-chip">
-                <Image src={PARTNER.src} alt={PARTNER.alt} width={PARTNER.width} height={PARTNER.height} />
-              </span>
-            </div>
+          <div className="about-head">
+            <h2 id="about-trusted" className="about-h2">
+              {tHome("about.trusted")}
+            </h2>
+            <p className="about-intro">{t("trusted.body")}</p>
           </div>
           <ul className="about-logos">
             {CLIENTS.map((client) => (
@@ -324,9 +272,6 @@ export async function AboutPage() {
                 </address>
               </dd>
             </dl>
-            <div className="about-actions">
-              <WhatsAppButton section="about-office" intent="meet" variant="line" className="text-navy" />
-            </div>
           </div>
           <div className="about-cta about-reveal">
             <h2 className="about-h3">{t("cta.title")}</h2>

@@ -330,7 +330,7 @@ for (const locale of ["id", "en"]) {
         path: join(out, `tanya-found-${locale}-${viewport.width}.png`),
       });
 
-    await page.locator(".tanya-results .result-bar button").click();
+    await page.locator(".tanya-results .result-bar .search-again").click();
     const again = await page.evaluate(() => ({
       results: Boolean(document.querySelector(".tanya-results")),
       focus: document.activeElement?.tagName,
@@ -361,7 +361,7 @@ for (const locale of ["id", "en"]) {
         fullPage: true,
       });
 
-    await page.locator(".tanya-results .result-bar button").click();
+    await page.locator(".tanya-results .result-bar .search-again").click();
     await page.locator(".kartu-pinjam input").fill("");
     await page.locator(".kartu-pinjam select").selectOption(ask.topic);
     await page.locator(".kartu-submit").click();

@@ -73,7 +73,7 @@ export const risetKontenStory: RisetCerita = {
       {
         id: ids[7],
         rail: "Hasil",
-        eyebrow: "Hasil · angka contoh",
+        eyebrow: "Hasil simulasi",
         title: "Staf mulai menulis dari riset, bukan dari tebakan.",
         body: "Angka yang tampil adalah contoh, karena sistem ini belum dipakai klien.",
       },
@@ -152,7 +152,7 @@ export const risetKontenStory: RisetCerita = {
         yes: "Setuju",
         no: "Lewati",
       },
-      sample: "Contoh",
+      sample: "Simulasi",
     },
   },
   en: {
@@ -210,7 +210,7 @@ export const risetKontenStory: RisetCerita = {
       {
         id: ids[7],
         rail: "Results",
-        eyebrow: "Results · sample figures",
+        eyebrow: "Simulation results",
         title: "The team starts writing from research, not from guesses.",
         body: "The figures shown are samples, because no client uses this system yet.",
       },
@@ -289,7 +289,7 @@ export const risetKontenStory: RisetCerita = {
         yes: "Approve",
         no: "Skip",
       },
-      sample: "Sample",
+      sample: "Simulation",
     },
   },
 };

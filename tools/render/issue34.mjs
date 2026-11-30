@@ -29,6 +29,7 @@ const cases = [
 ];
 
 const browser = await launch();
+const logoCount = 11;
 const results = [];
 for (const locale of ["id", "en"])
   for (const c of cases) {
@@ -126,11 +127,12 @@ for (const locale of ["id", "en"])
           trustedAlign: getComputedStyle(trustedLabel).textAlign,
         };
       });
-      assert.equal(measured.logoCount, 13);
-      assert.equal(measured.loadedLogos, 13);
-      assert.equal(measured.transparentSources, 13);
-      assert.equal(measured.logoLabels.length, 13);
+      assert.equal(measured.logoCount, logoCount);
+      assert.equal(measured.loadedLogos, logoCount);
+      assert.equal(measured.transparentSources, logoCount);
+      assert.equal(measured.logoLabels.length, logoCount);
       assert.ok(measured.logoLabels.every(Boolean));
+      assert.ok(!measured.logoLabels.some((name) => /^(Dance School|Kringmie)$/.test(name)));
       assert.ok(
         measured.logosInside,
         `${locale} ${c.name}: no logo is clipped`,

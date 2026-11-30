@@ -8,6 +8,7 @@ import { createTokoh } from "../meja/tokoh";
 import { buildFlyingCard } from "./kartu3d";
 import {
   applyCamera,
+  DESK_COMPACT_WIDTH,
   focusCameraTarget,
   heroCameraTarget,
   LIP_GAP,
@@ -40,18 +41,19 @@ const EXCLUDED =
   "button,a,input,select,textarea,.toko-copy,.focus-heading,.receipt,.result-bar,.search-results,.deck-area,.solusi-nav,[data-box-summary]";
 
 /** Shared S4/S5 shop renderer with orthographic catalogue and served-object passes. */
-export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): SolusiWorld {
+export function mountSolusiWorld(stage: HTMLElement, onReady: () => void, onLost: () => void): SolusiWorld | null {
   const canvas = document.createElement("canvas");
   canvas.className = "solusi-gl";
   canvas.setAttribute("aria-hidden", "true");
+  const context = canvas.getContext("webgl2", { antialias: true, alpha: true, powerPreference: "high-performance" });
+  if (!context) return null;
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true, alpha: true });
+  } catch {
+    return null;
+  }
   document.body.appendChild(canvas);
-
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: true,
-    powerPreference: "high-performance",
-  });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
   renderer.setScissorTest(true);
@@ -96,10 +98,8 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
   let mouse = { x: 0, y: 0, active: false };
   let focus = false;
   let disposed = false;
-  const measuredHeroHeight = stage.getBoundingClientRect().height;
-  const fallbackHeroHeight =
-    innerWidth <= 760 ? Math.max(680, innerHeight) : Math.min(800, Math.max(600, innerHeight * 0.88));
-  let heroHeight = measuredHeroHeight || fallbackHeroHeight;
+  const deskStage = stage.querySelector<HTMLElement>(".toko-stage") ?? stage;
+  const heroRect = () => (innerWidth <= DESK_COMPACT_WIDTH ? deskStage : stage).getBoundingClientRect();
   let lastDpr = 0;
   let lastFrame = performance.now();
   let lastDraw = 0;
@@ -114,8 +114,13 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
   let hoverCloseTimer: ReturnType<typeof setTimeout> | undefined;
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const initial = heroCameraTarget(heroHeight, innerWidth <= 760);
+  const initial = heroCameraTarget(heroRect().height || 700, innerWidth <= DESK_COMPACT_WIDTH);
   const cameraState = { pos: initial.pos.clone(), look: initial.look.clone(), fov: initial.fov };
+  const cartonRest = shop.carton.position.clone();
+  const grip = new THREE.Vector3();
+  const headPoint = new THREE.Vector3();
+  let nextScan = performance.now() / 1000 + 2.8;
+  let scanBlend = 0;
 
   const size = () => {
     const phone = innerWidth <= 760;
@@ -134,7 +139,7 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
   const currentRect = () =>
     focus
       ? { left: 0, top: 0, right: innerWidth, bottom: innerHeight, width: innerWidth, height: innerHeight }
-      : stage.getBoundingClientRect();
+      : heroRect();
 
   const prepareLayoutCamera = (phone = innerWidth <= 760) => {
     const target = phone ? servedPhoneCameraTarget() : focusCameraTarget(false);
@@ -146,6 +151,31 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
   const act = (items: Array<[KasirPoseName, number]>) => {
     tokoh.act(items, reducedQuery.matches);
     force = true;
+  };
+
+  const updateCheckout = (now: number, dt: number) => {
+    const scanning = tokoh.pose === "scanReach" || tokoh.pose === "scan";
+    const target = !focus && scanning && !tokoh.hit ? 1 : 0;
+    scanBlend = reducedQuery.matches ? 0 : THREE.MathUtils.lerp(scanBlend, target, 1 - Math.exp(-dt * 9));
+    if (scanBlend > 0.001) {
+      cashier.rig.bone("handR").getWorldPosition(grip);
+      grip.y -= 0.09;
+      shop.carton.position.lerpVectors(cartonRest, grip, scanBlend);
+      shop.carton.rotation.z = -0.12 * scanBlend;
+    } else {
+      shop.carton.position.copy(cartonRest);
+      shop.carton.rotation.z = 0;
+    }
+    shop.checkout.visible = !focus;
+    shop.scanLight.material.emissiveIntensity = target && tokoh.pose === "scan" ? 1.8 : 0.16;
+    if (!focus && !reducedQuery.matches && !scanning && !tokoh.queued && !tokoh.hit && now >= nextScan) {
+      nextScan = now + 8;
+      act([
+        ["scanReach", 0.52],
+        ["scan", 0.64],
+        ["scanReach", 0.64],
+      ]);
+    }
   };
 
   const setBaseFromSearch = () => {
@@ -206,7 +236,6 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
     lastFrame = timestamp;
     const { phone } = size();
     const rect = currentRect();
-    if (!focus) heroHeight = rect.height;
 
     renderer.setScissor(0, 0, innerWidth, innerHeight);
     renderer.setViewport(0, 0, innerWidth, innerHeight);
@@ -215,6 +244,11 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
     const shopVisible = rect.bottom > 0 && rect.top < innerHeight && rect.width > 0 && rect.height > 0;
     if (!shopVisible) {
       root?.classList.remove("cashier-hit");
+      if (!focus) {
+        if (tokoh.queued) tokoh.clearQueue();
+        scanBlend = 0;
+        nextScan = now + 2.8;
+      }
     }
 
     if (shopVisible) {
@@ -222,12 +256,14 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
         ? phone && mode === "cari" && searchBoxes.hasVisible
           ? servedPhoneCameraTarget()
           : focusCameraTarget(phone)
-        : heroCameraTarget(heroHeight, phone);
+        : heroCameraTarget(rect.height, innerWidth <= DESK_COMPACT_WIDTH);
       camera.aspect = rect.width / rect.height;
       updateCamera(target, dt);
       if (!focus) pinHeroLip(camera, rect.width, rect.height);
       updateRegister(phone, dt);
       const restoreCharacter = updateCharacter(now, dt);
+      updateCheckout(now, dt);
+      shop.sign.frame(camera, innerWidth <= DESK_COMPACT_WIDTH, !focus);
       boxesMoving = searchBoxes.update(now, camera, rect);
       flyingCard.update(now, phone);
 
@@ -254,6 +290,7 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
     const lip = new THREE.Vector3(camera.position.x, LIP_Y, 0).project(camera);
     const lipY = rect.top + (1 - (lip.y + 1) / 2) * rect.height;
     const cashierScreen = tokoh.chestOnScreen(rect, camera);
+    headPoint.copy(hitHead.position).project(camera);
     fpsFrames += 1;
     if (timestamp - fpsStarted >= 1000) {
       fps = (fpsFrames * 1000) / (timestamp - fpsStarted);
@@ -278,6 +315,13 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
         pose: tokoh.pose,
         hit: tokoh.hit,
         cashierScreen,
+        headScreen: {
+          x: rect.left + ((headPoint.x + 1) / 2) * rect.width,
+          y: rect.top + ((1 - headPoint.y) / 2) * rect.height,
+        },
+        signVisible: shop.sign.mesh.visible && shopVisible,
+        checkoutVisible: shop.checkout.visible && shopVisible,
+        scanBlend,
         head: tokoh.head,
         registerX: shop.register.position.x,
         lampAngle: shop.lamp.rotation.z,
@@ -398,6 +442,10 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
     }
     if (mode === "cari" && searchState.served) selectWorldBox(null);
     if (!cashierClicked) return;
+    if (mode === "shop") {
+      tokoh.clearQueue();
+      nextScan = performance.now() / 1000 + 6;
+    }
     tokoh.poke(event.clientX, currentRect(), camera);
     force = true;
   };
@@ -406,6 +454,10 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
     tokoh.reset();
     force = true;
     draw();
+  };
+  const onContextLost = (event: Event) => {
+    event.preventDefault();
+    if (!disposed) onLost();
   };
 
   addEventListener("resize", onResize);
@@ -416,10 +468,19 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
   document.documentElement.addEventListener("mouseleave", onPointerLeave);
   document.addEventListener("visibilitychange", onVisibility);
   reducedQuery.addEventListener("change", onMotionChange);
+  canvas.addEventListener("webglcontextlost", onContextLost);
+
+  const font = getComputedStyle(stage).getPropertyValue("--font-mono").trim() || "monospace";
+  void document.fonts?.load(`900 112px ${font}`).then(() => {
+    if (disposed) return;
+    shop.sign.draw(font);
+    force = true;
+  });
 
   draw();
   raf = requestAnimationFrame(frame);
   requestAnimationFrame(() => {
+    if (disposed) return;
     draw();
     canvas.classList.add("is-ready");
     onReady();
@@ -430,8 +491,10 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
       const previous = mode;
       mode = value;
       focus = value !== "shop";
+      if (previous === "shop" && focus) tokoh.clearQueue();
       if (value === "cari" && previous !== "cari") act([["wave", 1.3]]);
       if (value === "shop") {
+        nextScan = performance.now() / 1000 + 2.8;
         searchState = { typing: false, focused: false, served: false };
         tokoh.clearQueue();
       }
@@ -509,6 +572,7 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void): Solus
       document.documentElement.removeEventListener("mouseleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
       reducedQuery.removeEventListener("change", onMotionChange);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       root?.classList.remove("cashier-hit", "box-hit");
       rakPass.dispose();
       searchBoxes.dispose();

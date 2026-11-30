@@ -2,7 +2,7 @@ import type { Pose } from "./poses";
 
 const smile = { browTilt: 0.02, smile: 0.52, browLift: 0.002 };
 
-/** Seven cashier poses translated from the v1 Raka silhouette to Heru's narrower rig. */
+/** Cashier poses for serving customers and scanning idle stock. */
 export const KASIR_POSES = {
   idle: { seat: null, head: [0, 0, 0], face: smile },
   ready: {
@@ -44,6 +44,20 @@ export const KASIR_POSES = {
     face: { browTilt: 0.3, smile: 0.08, browLift: 0.008 },
   },
   nod: { seat: null, spine: [0.06, 0, 0], head: [0.2, 0, 0], face: smile },
+  scanReach: {
+    seat: null,
+    spine: [0.13, 0, 0],
+    head: [0.2, -0.08, 0],
+    R: { at: [-0.21, 0.99, 0.46], fingers: [0.28, -1, 0.2] },
+    face: smile,
+  },
+  scan: {
+    seat: null,
+    spine: [0.13, 0, 0],
+    head: [0.22, 0.04, 0],
+    R: { at: [0.06, 1.04, 0.54], fingers: [0.28, -1, 0.2] },
+    face: smile,
+  },
 } satisfies Record<string, Pose>;
 
 export type KasirPoseName = keyof typeof KASIR_POSES;
