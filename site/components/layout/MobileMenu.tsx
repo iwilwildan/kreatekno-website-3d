@@ -70,9 +70,12 @@ export function MobileMenu({ openLabel, closeLabel, children }: Props) {
             aria-modal="true"
             aria-label={openLabel}
             inert={!open}
-            // Keep the menu open if a link opens a contact dialog over it.
-            onClick={(e) => {
-              if (!e.defaultPrevented && (e.target as HTMLElement).closest("a")) setOpen(false);
+            onClick={(event) => {
+              const link = event.target instanceof Element ? event.target.closest("a") : null;
+              if (!link) return;
+              // Next.js also prevents the default click when it handles navigation.
+              if (event.defaultPrevented && link.hasAttribute("data-contact")) return;
+              setOpen(false);
             }}
             className={`fixed inset-0 z-40 flex flex-col bg-navy-3/96 px-5 pt-[calc(env(safe-area-inset-top,0px)+24px)] pb-[calc(env(safe-area-inset-bottom,0px)+24px)] text-on-night backdrop-blur-xl transition-[opacity,visibility] duration-[260ms] ease-(--ease-out) min-[961px]:hidden ${
               open ? "visible opacity-100" : "invisible opacity-0"
