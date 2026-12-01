@@ -2,7 +2,7 @@
 
 import { EnvelopeSimple, InstagramLogo, WhatsappLogo, X } from "@phosphor-icons/react/ssr";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { trackContact, type ContactChannel } from "@/lib/analytics";
 import { CONTACT_EMAIL, INSTAGRAM_URL } from "@/lib/site";
 import { waHref } from "@/lib/wa";
@@ -10,6 +10,7 @@ import { waHref } from "@/lib/wa";
 type ContactState = { section: string; intent: string; message: string };
 
 export function KontakModal() {
+  const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
@@ -19,8 +20,10 @@ export function KontakModal() {
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
-      const target = (event.target as HTMLElement).closest<HTMLElement>("[data-contact]");
-      if (!target) return;
+      if (event.defaultPrevented || !(event.target instanceof Element)) return;
+      const target = event.target.closest<HTMLElement>("[data-contact]");
+      if (!target || !dialog.current) return;
+      if (target instanceof HTMLAnchorElement && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
       event.preventDefault();
       trigger.current = target;
       setContact({
@@ -28,7 +31,7 @@ export function KontakModal() {
         intent: target.dataset.intent || "chat",
         message: target.dataset.msg || "",
       });
-      dialog.current?.showModal();
+      dialog.current.showModal();
       requestAnimationFrame(() => close.current?.focus());
     };
     document.addEventListener("click", onClick, true);
@@ -42,6 +45,7 @@ export function KontakModal() {
     <dialog
       ref={dialog}
       className="contact-dialog"
+      aria-labelledby={titleId}
       onClose={() => trigger.current?.focus()}
       onClick={(event) => {
         if (event.target === dialog.current) dialog.current.close();
@@ -58,7 +62,7 @@ export function KontakModal() {
           <X aria-hidden weight="bold" />
         </button>
         <p className="solusi-kicker">{t("title")}</p>
-        <h2>{t("title")}</h2>
+        <h2 id={titleId}>{t("title")}</h2>
         <p>{t("body")}</p>
         <div className="contact-list">
           <a

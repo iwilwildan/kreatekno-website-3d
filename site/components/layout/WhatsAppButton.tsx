@@ -31,7 +31,9 @@ export function WhatsAppButton({ section, variant = "main", className = "" }: Pr
       data-contact
       data-msg={message}
       data-intent="chat"
-      onClick={() => trackWhatsApp(section, locale)}
+      onClick={(event) => {
+        if (!event.defaultPrevented) trackWhatsApp(section, locale);
+      }}
       className={`${style} ${className}`}
     >
       <span>{tCta("free")}</span>

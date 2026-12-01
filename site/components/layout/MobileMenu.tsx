@@ -35,7 +35,9 @@ export function MobileMenu({ openLabel, closeLabel, children }: Props) {
     root.style.overflow = "hidden";
     panel.current?.querySelector<HTMLElement>("[data-close]")?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      if (e.target instanceof Element && e.target.closest("dialog[open]")) return;
+      setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -68,9 +70,9 @@ export function MobileMenu({ openLabel, closeLabel, children }: Props) {
             aria-modal="true"
             aria-label={openLabel}
             inert={!open}
-            // Close after following any link inside the menu.
+            // Keep the menu open if a link opens a contact dialog over it.
             onClick={(e) => {
-              if ((e.target as HTMLElement).closest("a")) setOpen(false);
+              if (!e.defaultPrevented && (e.target as HTMLElement).closest("a")) setOpen(false);
             }}
             className={`fixed inset-0 z-40 flex flex-col bg-navy-3/96 px-5 pt-[calc(env(safe-area-inset-top,0px)+24px)] pb-[calc(env(safe-area-inset-bottom,0px)+24px)] text-on-night backdrop-blur-xl transition-[opacity,visibility] duration-[260ms] ease-(--ease-out) min-[961px]:hidden ${
               open ? "visible opacity-100" : "invisible opacity-0"

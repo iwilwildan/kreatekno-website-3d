@@ -11,6 +11,7 @@ import { STATUS } from "@/content/solusi/taksonomi";
 import { results } from "@/lib/solusi/kartu";
 import { cardsMessage } from "@/lib/solusi/pesan";
 import { parseAnswers } from "@/lib/solusi/url";
+import { waHref } from "@/lib/wa";
 import { KontakModal } from "./KontakModal";
 
 export function HasilKartu() {
@@ -71,7 +72,9 @@ export function HasilKartu() {
 
       <section className="hasil-actions">
         <a
-          href="#contact"
+          href={waHref(message)}
+          target="_blank"
+          rel="noopener"
           className="solusi-button is-primary"
           data-contact
           data-src="solutions-results"

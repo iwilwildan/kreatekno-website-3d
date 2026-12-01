@@ -3,10 +3,10 @@
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://kreatekno.com").replace(/\/$/, "");
 
-/** WhatsApp number in international format, digits only, e.g. "62812xxxxxxx". */
-export const WA_NUMBER = (process.env.NEXT_PUBLIC_WA_NUMBER || "").replace(/\D/g, "");
-export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
-export const INSTAGRAM_URL = process.env.NEXT_PUBLIC_INSTAGRAM_URL || "";
+/** Public contact details. Deployment variables can override the business defaults. */
+export const WA_NUMBER = process.env.NEXT_PUBLIC_WA_NUMBER?.replace(/\D/g, "") || "6285658164399";
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "hello@kreatekno.com";
+export const INSTAGRAM_URL = process.env.NEXT_PUBLIC_INSTAGRAM_URL?.trim() || "https://www.instagram.com/kreatekno_/";
 
 /** Street address of the office (street, village, district), from the Company Profile 2026 legal appendix. */
 export const OFFICE_ADDRESS =

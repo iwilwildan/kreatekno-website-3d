@@ -23,6 +23,7 @@ import { APPS, INDUSTRI, STATUS, TIM } from "@/content/solusi/taksonomi";
 import { Link } from "@/i18n/navigation";
 import { detailMessage } from "@/lib/solusi/pesan";
 import { related } from "@/lib/solusi/related";
+import { waHref } from "@/lib/wa";
 import { SOLUSI } from "@/content/solusi";
 import { KontakModal } from "../KontakModal";
 import { CeritaScroll } from "./CeritaScroll";
@@ -123,8 +124,10 @@ export function SolutionDetail({ solution, locale }: { solution: Solusi; locale:
               <p>{copy.answer}</p>
             </div>
             <div className="detail-actions">
-              <button
-                type="button"
+              <a
+                href={waHref(message)}
+                target="_blank"
+                rel="noopener"
                 className="solusi-button is-primary"
                 data-contact
                 data-src="solution-detail-hero"
@@ -132,7 +135,7 @@ export function SolutionDetail({ solution, locale }: { solution: Solusi; locale:
                 data-msg={message}
               >
                 <ChatCircleDots aria-hidden weight="bold" /> {labels.consult}
-              </button>
+              </a>
               <Link className="solusi-button is-paper" href="/solusi">
                 <ArrowLeft aria-hidden /> {labels.back}
               </Link>
@@ -288,8 +291,10 @@ export function SolutionDetail({ solution, locale }: { solution: Solusi; locale:
             <h2>{labels.ctaTitle}</h2>
             <p>{labels.ctaBody}</p>
             <div className="detail-actions">
-              <button
-                type="button"
+              <a
+                href={waHref(message)}
+                target="_blank"
+                rel="noopener"
                 className="solusi-button is-light"
                 data-contact
                 data-src="solution-detail-cta"
@@ -297,7 +302,7 @@ export function SolutionDetail({ solution, locale }: { solution: Solusi; locale:
                 data-msg={message}
               >
                 <ChatCircleDots aria-hidden weight="bold" /> {labels.consult}
-              </button>
+              </a>
               <Link className="solusi-button is-outline" href="/solusi">
                 {labels.back}
               </Link>
