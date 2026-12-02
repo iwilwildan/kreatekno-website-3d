@@ -237,7 +237,6 @@
     },
     "testimonials": {
       "title": "Cerita pemilik usaha yang sudah kami bantu",
-      "photo": "[Foto]",
       "more": "Baca cerita",
       "close": "Tutup",
       "items": [
@@ -245,19 +244,25 @@
           "quote": "Dulu kami kewalahan membalas chat satu per satu, sampai banyak pelanggan mengeluh karena slow respon. Semenjak ada AI agent, beban kerja kami berkurang dan pertanyaan pelanggan bisa dijawab dengan cepat. Responnya seperti manusia asli, bukan chatbot robot, dan kami sudah order lagi yang kedua untuk laporan keuangan.",
           "highlight": "…beban kerja kami berkurang…",
           "name": "Abdul Aziz Azhari, Owner & Direktur",
-          "business": "CV Riau Home Cleaning, Pekanbaru"
+          "business": "CV Riau Home Cleaning, Pekanbaru",
+          "photo": "/testimonials/abdul-aziz-azhari.webp",
+          "photoPosition": "center 16%"
         },
         {
           "quote": "Produksi konten carousel sekarang jauh lebih efisien berkat sistem AI buatan Kreatekno. Alurnya sudah disesuaikan dengan branding dan selera kami, jadi sekali dibuat hasilnya langsung rapi dan siap tayang. Salah satu kontennya bahkan masuk FYP dengan 153,7 ribu views dan lebih dari 2.700 likes. Jumlah unggahan naik drastis tanpa mengorbankan kualitas visual maupun isi.",
           "highlight": "Jumlah unggahan naik drastis…",
           "name": "Wisnu, Creative Director",
-          "business": "Nextive Gaming, Jakarta"
+          "business": "Nextive Gaming, Jakarta",
+          "photo": "/testimonials/wisnu.webp",
+          "photoPosition": "center 20%"
         },
         {
           "quote": "Sebelum pakai Kreatekno, bagian paling melelahkan di agensi kami adalah menyiapkan dokumen pendukung untuk puluhan klien setiap hari. Salah sedikit di gelar atau format nama saja harus diedit ulang dari awal. Sekarang kami cukup kirim datanya lewat chat, dan semua dokumen jadi otomatis dengan format yang benar. Kapasitas kerja tim naik drastis tanpa perlu tambah admin.",
           "highlight": "…semua dokumen jadi otomatis…",
           "name": "Lily Sofrina, Direktur",
-          "business": "PT Jafa Indo Corpora, Medan"
+          "business": "PT Jafa Indo Corpora, Medan",
+          "photo": "/testimonials/lily-sofrina.webp",
+          "photoPosition": "center 36%"
         }
       ]
     },

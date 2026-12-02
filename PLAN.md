@@ -3480,3 +3480,8 @@ Urutan pengerjaan yang diusulkan. Mulai pengukuran HP untuk item 1 sejak awal. K
 - Detail Solusi menghapus blok angka dan kutipan contoh di bagian Baca. Ringkasan hasil dan tabel sebelum–sesudah menyampaikan perubahan secara kualitatif. Bagian Tonton memakai konteks simulasi untuk adegan dan angka yang ditampilkan.
 - Tautan Cara kerja dihapus dari navbar desktop dan menu HP. Footer tetap dapat membawa pengunjung ke bagian Cara kerja di Home.
 - Build produksi 75 halaman, TypeScript, ESLint, Prettier, dan 31 tes logika Solusi lulus. Playwright memeriksa 34 halaman detail, mencakup 17 solusi dalam ID dan EN. Halaman Tentang dan navbar diuji dalam kedua bahasa pada lebar 375, 768, 960, 961, dan 1280 px. Kantor mini footer, tautan konsultasi, penutupan menu dengan Escape, dan kedua halaman Kebijakan Privasi juga diperiksa. Preview port 3300 aktif.
+
+### 2026-12-02 (Foto testimoni Home)
+
+- `main` lokal sudah sinkron dengan `origin/main` di `bbbe1fd`. Foto Abdul Aziz Azhari (Riau Home Cleaning), Wisnu (Nextive Gaming), dan Lily Sofrina (Jafa Indo Corpora) terpasang di polaroid K6, mode tumpuk, dan dialog cerita ID/EN. Ketiga WebP berukuran total sekitar 120 KB.
+- Build produksi 75 halaman, TypeScript, ESLint, dan Prettier lulus. Playwright memeriksa ketiga foto beserta nama dan dialog di adegan 3D desktop (ID) dan HP (EN), mode tumpuk desktop dan HP dalam kedua bahasa, serta fallback tanpa WebGL di desktop (EN). Pengujian ID memakai HTML hasil build karena rute `/` pada preview lokal mengembalikan redirect.

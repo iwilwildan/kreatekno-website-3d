@@ -1,15 +1,13 @@
-import { Camera } from "@phosphor-icons/react/ssr";
 import { getMessages, getTranslations } from "next-intl/server";
-import { TestimonialStory } from "./TestimonialStory";
-
-type Testimonial = { quote: string; highlight?: string; name: string; business: string };
+import Image from "next/image";
+import { TestimonialStory, type Testimonial } from "./TestimonialStory";
 
 /**
  * Beat 6 · Testimoni (tahap 7): the heading on the paper strip of the lobby's corkboard (K6), one testimonial on each
  * of its 3 polaroids (issue #17, was 7): photo, quote, name, business. The quotes are the clients' own (Home copy v3,
- * `home.testimonials.items`); the photo stays a placeholder until the client's photo or logo comes in. On the board
- * a polaroid shows the quote's result sentence (`highlight`, quoted word for word, Home copy v4), or the quote's first
- * lines when there is none; the polaroid is a button ("Baca cerita") that opens the whole story in a dialog
+ * `home.testimonials.items`). On the board a polaroid shows the quote's result sentence (`highlight`, quoted word
+ * for word, Home copy v4), or the quote's first lines when there is none. The polaroid is a button ("Baca cerita")
+ * that opens the whole story in a dialog
  * (TestimonialStory). The stacked version shows the whole quote and no button (lobby.css). Real HTML
  * rendered on the server; in the film the world places each block on its prop (anchors "board-strip", "testi-0..2")
  * at its size on screen where the camera reads it, shows it at the K6 hold and hides it (not tabbable) otherwise.
@@ -44,9 +42,8 @@ export async function Corkboard() {
           >
             <figure>
               {/* the photo's place on the polaroid (covers the printed grey of the 3D card) */}
-              <div className="polaroid-photo" aria-hidden>
-                <Camera className="polaroid-cam" weight="duotone" />
-                <span>{t("photo")}</span>
+              <div className="polaroid-photo">
+                <Image src={it.photo} alt="" fill unoptimized style={{ objectPosition: it.photoPosition }} />
               </div>
               <blockquote>
                 {it.highlight ? <p className="polaroid-highlight">“{it.highlight}”</p> : null}
@@ -64,7 +61,7 @@ export async function Corkboard() {
           </li>
         ))}
       </ul>
-      <TestimonialStory items={items} photo={t("photo")} closeLabel={t("close")} />
+      <TestimonialStory items={items} closeLabel={t("close")} />
     </>
   );
 }

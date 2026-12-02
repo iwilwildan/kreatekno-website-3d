@@ -75,24 +75,18 @@
   box-shadow: 0 14px 30px -22px rgb(19 25 81 / 0.55);
 }
 .polaroid-photo {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 4px;
+  position: relative;
+  flex: none;
   aspect-ratio: 1.36;
   background: linear-gradient(
     160deg,
     color-mix(in srgb, var(--tone) 16%, white),
     color-mix(in srgb, var(--tone) 34%, white)
   );
-  color: color-mix(in srgb, var(--tone) 70%, var(--color-navy));
-  font-size: 0.8125rem;
-  font-weight: 600;
 }
-.polaroid-cam {
-  width: 2.25em;
-  height: 2.25em;
-  opacity: 0.8;
+.polaroid-photo img,
+.story-photo img {
+  object-fit: cover;
 }
 .polaroid[data-tone="0"] {
   --tone: var(--color-purple);
@@ -163,15 +157,6 @@
     animation: none;
   }
 }
-.story-dialog[data-tone="0"] {
-  --tone: var(--color-purple);
-}
-.story-dialog[data-tone="1"] {
-  --tone: #0891a5;
-}
-.story-dialog[data-tone="2"] {
-  --tone: var(--color-violet);
-}
 .story-card {
   position: relative;
   display: grid;
@@ -206,26 +191,12 @@
   padding-right: 48px;
 }
 .story-photo {
-  display: grid;
+  position: relative;
   flex: none;
-  place-content: center;
-  justify-items: center;
-  gap: 2px;
   width: 64px;
   height: 64px;
+  overflow: hidden;
   border-radius: 12px;
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--tone) 16%, white),
-    color-mix(in srgb, var(--tone) 34%, white)
-  );
-  color: color-mix(in srgb, var(--tone) 70%, var(--color-navy));
-  font-size: 0.6875rem;
-  font-weight: 600;
-}
-.story-photo svg {
-  width: 24px;
-  height: 24px;
 }
 .story-who {
   display: flex;
@@ -480,12 +451,6 @@
     right: 8cqw;
     height: 52cqh;
     aspect-ratio: auto;
-    gap: 1.5cqh;
-    font-size: max(10px, 5cqw);
-  }
-  .polaroid-cam {
-    width: 18cqw;
-    height: 18cqw;
   }
   .polaroid blockquote p {
     font-size: max(11px, 6.2cqw);

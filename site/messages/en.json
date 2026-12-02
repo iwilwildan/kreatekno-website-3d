@@ -237,7 +237,6 @@
     },
     "testimonials": {
       "title": "Stories from business owners we've helped",
-      "photo": "[Photo]",
       "more": "Read the story",
       "close": "Close",
       "items": [
@@ -245,19 +244,25 @@
           "quote": "We used to be overwhelmed replying to chats one by one, to the point that many customers complained about slow responses. Since we got the AI agent, our workload has gone down and customer questions get answered quickly. The replies feel like a real person, not a robotic chatbot, and we've already ordered a second one for our financial reports.",
           "highlight": "…our workload has gone down…",
           "name": "Abdul Aziz Azhari, Owner & Director",
-          "business": "CV Riau Home Cleaning, Pekanbaru"
+          "business": "CV Riau Home Cleaning, Pekanbaru",
+          "photo": "/testimonials/abdul-aziz-azhari.webp",
+          "photoPosition": "center 16%"
         },
         {
           "quote": "Producing carousel content is now far more efficient thanks to the AI system Kreatekno built. The workflow is tailored to our branding and taste, so once it's made the result is tidy and ready to post. One of the posts even made the FYP with 153.7 thousand views and more than 2,700 likes. We now post far more often without sacrificing visual quality or substance.",
           "highlight": "We now post far more often…",
           "name": "Wisnu, Creative Director",
-          "business": "Nextive Gaming, Jakarta"
+          "business": "Nextive Gaming, Jakarta",
+          "photo": "/testimonials/wisnu.webp",
+          "photoPosition": "center 20%"
         },
         {
           "quote": "Before Kreatekno, the most exhausting part of our agency was preparing supporting documents for dozens of clients every day. One small mistake in a title or name format meant redoing it from scratch. Now we just send the data by chat, and every document is generated automatically in the right format. Our team's capacity has gone up sharply without hiring more admin staff.",
           "highlight": "…every document is generated automatically…",
           "name": "Lily Sofrina, Director",
-          "business": "PT Jafa Indo Corpora, Medan"
+          "business": "PT Jafa Indo Corpora, Medan",
+          "photo": "/testimonials/lily-sofrina.webp",
+          "photoPosition": "center 36%"
         }
       ]
     },

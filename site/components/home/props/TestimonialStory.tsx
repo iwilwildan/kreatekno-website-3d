@@ -1,13 +1,20 @@
 "use client";
 
-import { Camera, X } from "@phosphor-icons/react/ssr";
+import { X } from "@phosphor-icons/react/ssr";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
-type Testimonial = { quote: string; name: string; business: string };
+export type Testimonial = {
+  quote: string;
+  highlight?: string;
+  name: string;
+  business: string;
+  photo: string;
+  photoPosition: string;
+};
 
 type Props = {
   items: Testimonial[];
-  photo: string;
   closeLabel: string;
 };
 
@@ -17,7 +24,7 @@ type Props = {
  * transform, fade and hiding don't reach it). Escape, the close button and a click beside the card close it, and the
  * focus goes back to the polaroid; scrolling on closes it too, since the camera then leaves the board.
  */
-export function TestimonialStory({ items, photo, closeLabel }: Props) {
+export function TestimonialStory({ items, closeLabel }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
@@ -49,7 +56,6 @@ export function TestimonialStory({ items, photo, closeLabel }: Props) {
       ref={dialog}
       className="story-dialog"
       aria-labelledby="story-name"
-      data-tone={index % 4}
       onClose={() => trigger.current?.focus({ preventScroll: true })}
       onClick={(e) => {
         if (e.target === dialog.current) dialog.current.close();
@@ -61,10 +67,11 @@ export function TestimonialStory({ items, photo, closeLabel }: Props) {
           <span className="sr-only">{closeLabel}</span>
         </button>
         <div className="story-head">
-          <div className="story-photo" aria-hidden>
-            <Camera weight="duotone" />
-            <span>{photo}</span>
-          </div>
+          {it ? (
+            <div className="story-photo">
+              <Image src={it.photo} alt="" fill unoptimized style={{ objectPosition: it.photoPosition }} />
+            </div>
+          ) : null}
           <p className="story-who">
             <span id="story-name" className="story-name">
               {it?.name}
