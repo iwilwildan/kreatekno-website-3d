@@ -12,6 +12,8 @@ import { applyPose } from "./poses";
 import { KASIR_POSES } from "./kasirPose";
 import { ANDI_PUSTAKAWAN_SPEC } from "./andiPustakawan";
 import { PUSTAKAWAN_POSES } from "./pustakawanPose";
+import { WILDAN_PENJAGA_SPEC } from "./wildanPenjaga";
+import { applyPenjagaPose, PENJAGA_POSES } from "./penjagaPose";
 import type { Pose } from "./poses";
 import { Walk, walkPose } from "./walk";
 
@@ -57,7 +59,7 @@ export function mountLab(params: URLSearchParams) {
   if (!params.has("flat") && !portrait) scene.add(floor);
 
   // (characters of other pages, e.g. the Articles librarian, are known to the lab only)
-  const LAB_ONLY = { andiPustakawan: ANDI_PUSTAKAWAN_SPEC };
+  const LAB_ONLY = { andiPustakawan: ANDI_PUSTAKAWAN_SPEC, wildanPenjaga: WILDAN_PENJAGA_SPEC };
   const spec =
       CAST[name as keyof typeof CAST] ??
       LOBBY_CAST[name as keyof typeof LOBBY_CAST] ??
@@ -66,8 +68,12 @@ export function mountLab(params: URLSearchParams) {
     build = (o: { saver: boolean }) => buildMember(spec, o);
   const walking = params.has("walk");
   const poseParam = params.get("pose");
-  // &pose=NAME or &pose=all: the poses of a character with a pose table (cashier Heru, librarian Andi)
-  const POSES: Record<string, Record<string, Pose>> = { heruKasir: KASIR_POSES, andiPustakawan: PUSTAKAWAN_POSES };
+  // &pose=NAME or &pose=all: also includes write for the museum guard.
+  const POSES: Record<string, Record<string, Pose>> = {
+    heruKasir: KASIR_POSES,
+    andiPustakawan: PUSTAKAWAN_POSES,
+    wildanPenjaga: PENJAGA_POSES,
+  };
   const table = POSES[name];
   const poseNames = poseParam === "all" && table ? Object.keys(table) : null;
   const views = walking
@@ -81,6 +87,9 @@ export function mountLab(params: URLSearchParams) {
   let triangles = 0;
   let buildMs = 0,
     stages = {};
+  const penjaga = name === "wildanPenjaga";
+  const poseMember = penjaga ? applyPenjagaPose : applyPose;
+  const poseForView = (i: number) => poseNames?.[i] ?? poseParam ?? (penjaga ? "write" : null);
   const members = views.map((r, i) => {
     const t0 = performance.now();
     const m = build({ saver });
@@ -89,8 +98,8 @@ export function mountLab(params: URLSearchParams) {
     m.mesh.position.x = (i - (views.length - 1) / 2) * gap;
     m.mesh.rotation.y = r;
     scene.add(m.mesh);
-    const poseName = poseNames?.[i] ?? poseParam;
-    if (table && poseName && table[poseName]) applyPose(m, table[poseName]);
+    const poseName = poseForView(i);
+    if (table && poseName && table[poseName]) poseMember(m, table[poseName]);
     // &pose=k8: Wildan and Andi seated at their laptops (tahap 7)
     if (poseParam === "k8" && name in K8_POSES) applyPose(m, K8_POSES[name as keyof typeof K8_POSES]);
     triangles = m.triangles;
@@ -165,6 +174,34 @@ export function mountLab(params: URLSearchParams) {
     };
     raf = requestAnimationFrame(loop);
   }
+  const reactions = new Map<number, number>();
+  function react(event: MouseEvent) {
+    const rect = canvasEl.getBoundingClientRect();
+    const pointer = new THREE.Vector2(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      1 - ((event.clientY - rect.top) / rect.height) * 2,
+    );
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(pointer, camera);
+    const meshes = members.map((member) => member.mesh);
+    for (const mesh of meshes) mesh.computeBoundingSphere();
+    const hit = ray.intersectObjects(meshes, false)[0];
+    if (!hit) return;
+    const i = members.findIndex((member) => member.mesh === hit.object);
+    const member = members[i];
+    clearTimeout(reactions.get(i));
+    poseMember(member, PENJAGA_POSES.click);
+    renderer.render(scene, camera);
+    reactions.set(
+      i,
+      window.setTimeout(() => {
+        reactions.delete(i);
+        poseMember(member, table[poseForView(i) ?? "write"] ?? PENJAGA_POSES.write);
+        renderer.render(scene, camera);
+      }, 720),
+    );
+  }
+  if (penjaga && !walking) canvasEl.addEventListener("click", react);
   const info = {
     triangles,
     calls: renderer.info.render.calls,
@@ -183,6 +220,8 @@ export function mountLab(params: URLSearchParams) {
     },
   });
   return () => {
+    canvasEl.removeEventListener("click", react);
+    reactions.forEach((timer) => clearTimeout(timer));
     cancelAnimationFrame(raf);
     removeEventListener("resize", resize);
     for (const m of members) m.dispose();

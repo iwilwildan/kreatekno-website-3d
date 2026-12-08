@@ -56,7 +56,7 @@ export function LangSwitch({ tone = "light", className = "" }: { tone?: "light" 
           href={hrefFor(l)}
           hrefLang={l}
           lang={l}
-          aria-label={l === "id" ? t("idName") : t("enName")}
+          aria-label={`${t(l)} (${l === "id" ? t("idName") : t("enName")})`}
           aria-current={l === locale ? "true" : undefined}
           className={`grid min-h-8 min-w-10 place-items-center rounded-full px-2.5 text-xs font-bold tracking-[.06em] no-underline transition-colors ${l === locale ? active : idle}`}
         >

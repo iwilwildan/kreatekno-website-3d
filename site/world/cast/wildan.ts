@@ -4,7 +4,7 @@
 // Measured on refs/KARKATER/wildan.png (front, three-quarter, side, back); in the team's videos (K7 - K8,
 // K8 - K9.1) he sits at a laptop in the meeting room and later walks out of its glass door.
 import { G, mtx, type Vec3 } from "../core/kit";
-import { weave } from "./atlas";
+import { weave, type Draw } from "./atlas";
 import { ribbon, SIDES } from "./body";
 import type { Weights } from "./figure";
 import { HERU } from "./heru";
@@ -163,8 +163,8 @@ function paintShirt(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillRect(0, fy(0.84), w, h - fy(0.84));
 }
 
-/** Shirt with a spread collar, rolled sleeves, belt, trousers, shoes. */
-function dressWildan(c: Ctx) {
+/** Home shirt with a spread collar and rolled sleeves. */
+function wildanShirt(c: Ctx) {
   const { fig } = c;
   const shirtCell = (g: CanvasRenderingContext2D, w: number, h: number) => weave(g, w, h, P.shirt, 0.06, 63);
   c.torso(shirtRings(SHIRT.y0, { flare: 0.006 }), c.cell(512, 256, paintShirt), [SHIRT.y0, SHIRT.y1]);
@@ -222,7 +222,10 @@ function dressWildan(c: Ctx) {
     c.cell(128, 128, shirtCell, 0.8),
     { end },
   );
-  // ---------- belt, trousers, shoes ----------
+}
+
+export function wildanLegs(c: Ctx) {
+  const { fig } = c;
   const trousers = c.cell(
     128,
     128,
@@ -317,11 +320,12 @@ function dressWildan(c: Ctx) {
 }
 
 /** Purple lanyard round the neck (under the collar) and a white card holder with a purple band. */
-export function lanyard(c: Ctx, color: string, path: (s: number) => Vec3[], cardY: number, cardZ: number) {
+export function lanyard(c: Ctx, color: string, path: (s: number) => Vec3[], cardY: number, cardZ: number, card?: Draw) {
   const { fig, atlas } = c;
   const chest = fig.rigid("chest"),
     lan = fig.rig.index("lanyard"),
-    top = path(1)[2][1];
+    strand = path(1),
+    top = strand[strand.length - 2][1];
   // the lower cords and the card swing from where the cords meet
   const hangs: Weights = (p) => {
     const [a] = chest(p);
@@ -337,15 +341,16 @@ export function lanyard(c: Ctx, color: string, path: (s: number) => Vec3[], card
       atlas.cell(
         64,
         96,
-        (g, w, h) => {
-          g.fillStyle = "#f4f4f8";
-          g.fillRect(0, 0, w, h);
-          g.fillStyle = "#7d57c0";
-          g.fillRect(w * 0.12, h * 0.1, w * 0.76, h * 0.1);
-          g.strokeStyle = "#c4c3d0";
-          g.lineWidth = 4;
-          g.strokeRect(2, 2, w - 4, h - 4);
-        },
+        card ??
+          ((g, w, h) => {
+            g.fillStyle = "#f4f4f8";
+            g.fillRect(0, 0, w, h);
+            g.fillStyle = "#7d57c0";
+            g.fillRect(w * 0.12, h * 0.1, w * 0.76, h * 0.1);
+            g.strokeStyle = "#c4c3d0";
+            g.lineWidth = 4;
+            g.strokeRect(2, 2, w - 4, h - 4);
+          }),
         0.3,
       ),
     ),
@@ -376,8 +381,43 @@ function paintGoatee(g: CanvasRenderingContext2D, w: number, h: number) {
   g.globalAlpha = 1;
 }
 
-export const WILDAN: MemberSpec = {
-  name: "wildan",
+export function wildanHair(c: Ctx) {
+  // (each part is front-projected over its own box; the top hair has no fade in its texture: at the back it
+  // reaches below the fade line)
+  const F = FADE_BOX,
+    T = TOP_BOX;
+  c.soft(
+    fadeSdf(),
+    [F.x0, F.y0, -0.22],
+    [F.x1, F.y1, 0.2],
+    [28, 20],
+    c.cell(256, 256, (g, w, h) => paintHair(g, w, h, F, true), 0.64),
+  );
+  c.soft(
+    quiffSdf(),
+    [T.x0, T.y0, -0.24],
+    [T.x1, T.y1, 0.22],
+    [30, 20],
+    c.cell(256, 192, (g, w, h) => paintHair(g, w, h, T, false), 0.6),
+  );
+}
+
+function wildanLanyard(c: Ctx) {
+  lanyard(
+    c,
+    P.lanyard,
+    (s) => [
+      [s * 0.058, 1.355, -0.035],
+      [s * 0.074, 1.33, 0.045],
+      [s * 0.042, 1.2, 0.128],
+      [0, 1.075, 0.136],
+    ],
+    1.0,
+    0.137,
+  );
+}
+
+export const WILDAN_BASE: Omit<MemberSpec, "name" | "dress"> = {
   height: 1.77,
   body: { ...HERU, shoulder: [0.178, 1.232, 0] },
   skin: P.skin,
@@ -398,38 +438,16 @@ export const WILDAN: MemberSpec = {
     { bone: "chest", at: [0, 1.05, -0.02], r: 0.125 },
     { bone: "spine", at: [0, 0.8, 0], to: [0, 1.0, 0], r: 0.15 },
   ],
+};
+
+export const WILDAN: MemberSpec = {
+  ...WILDAN_BASE,
+  name: "wildan",
   dress(c) {
-    // (each part is front-projected over its own box; the top hair has no fade in its texture: at the back it
-    // reaches below the fade line)
-    const F = FADE_BOX,
-      T = TOP_BOX;
-    c.soft(
-      fadeSdf(),
-      [F.x0, F.y0, -0.22],
-      [F.x1, F.y1, 0.2],
-      [28, 20],
-      c.cell(256, 256, (g, w, h) => paintHair(g, w, h, F, true), 0.64),
-    );
-    c.soft(
-      quiffSdf(),
-      [T.x0, T.y0, -0.24],
-      [T.x1, T.y1, 0.22],
-      [30, 20],
-      c.cell(256, 192, (g, w, h) => paintHair(g, w, h, T, false), 0.6),
-    );
-    dressWildan(c);
-    lanyard(
-      c,
-      P.lanyard,
-      (s) => [
-        [s * 0.058, 1.355, -0.035],
-        [s * 0.074, 1.33, 0.045],
-        [s * 0.042, 1.2, 0.128],
-        [0, 1.075, 0.136],
-      ],
-      1.0,
-      0.137,
-    );
+    wildanHair(c);
+    wildanShirt(c);
+    wildanLegs(c);
+    wildanLanyard(c);
   },
 };
 

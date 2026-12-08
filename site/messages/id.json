@@ -671,6 +671,22 @@
       "cta": {
         "title": "Yuk, ceritakan satu pekerjaan yang paling ingin kamu otomatiskan.",
         "body": "Kami bantu petakan solusinya, gratis. Lewat chat, atau ketemu langsung di Pekanbaru."
+      },
+      "museum": {
+        "sign": "MUSEUM",
+        "stage": "Balkon Kreatekno Museum: Wildan, penjaga museum, menyambut dari balik pagar",
+        "lift": "Lantai museum",
+        "floor": "Lantai",
+        "lobby": "Lobi",
+        "balcony": "Balkon",
+        "down": "Turun ke lantai 4",
+        "floors": {
+          "4": "Lantai 4: Sekilas dan Mengapa kami ada",
+          "3": "Lantai 3: Legal dan Tim",
+          "2": "Lantai 2: Visi, misi, dan nilai",
+          "1": "Lantai 1: Layanan dan Cara kerja",
+          "lobby": "Lobi: Dipercaya oleh dan Kantor kami"
+        }
       }
     },
     "privacy": {

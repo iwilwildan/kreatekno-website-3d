@@ -671,6 +671,22 @@
       "cta": {
         "title": "Tell us about the one task you most want to automate.",
         "body": "We help you map the solution, free of charge. By chat, or face to face in Pekanbaru."
+      },
+      "museum": {
+        "sign": "MUSEUM",
+        "stage": "Kreatekno Museum balcony: Wildan, the museum guard, greets you from behind the railing",
+        "lift": "Museum floors",
+        "floor": "Floor",
+        "lobby": "Lobby",
+        "balcony": "Balcony",
+        "down": "Go down to floor 4",
+        "floors": {
+          "4": "Floor 4: At a glance and Why we exist",
+          "3": "Floor 3: Legal and Team",
+          "2": "Floor 2: Vision, mission and values",
+          "1": "Floor 1: Services and How we work",
+          "lobby": "Lobby: Trusted by and Our office"
+        }
       }
     },
     "privacy": {

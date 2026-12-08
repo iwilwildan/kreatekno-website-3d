@@ -3,10 +3,8 @@ import type { Link } from "@/i18n/navigation";
 
 type Href = ComponentProps<typeof Link>["href"];
 
-/** Main navigation. Services and How it works are beats of the Home story. */
+/** Main navigation, in the header and the footer's page list. */
 export const NAV_ITEMS = [
-  { key: "services", href: { pathname: "/", hash: "layanan" } },
-  { key: "how", href: { pathname: "/", hash: "cara-kerja" } },
   { key: "solutions", href: "/solusi" },
   { key: "articles", href: "/artikel" },
   { key: "about", href: "/tentang" },

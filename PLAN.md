@@ -199,6 +199,7 @@ Setiap tahap dimulai dengan riset dan pertanyaan, dan diakhiri dengan review use
 | 14 | Halaman lain | Artikel (MDX, 5 artikel awal), Tentang, Kebijakan Privasi | 1, input tim | 🟡 plan disetujui 22 Nov; 14A Kebijakan Privasi, 14B Tentang dan 14C Artikel selesai teknis, menunggu review |
 | 15 | QA dan tayang | Tes otomatis, audit, analytics, Vercel, domain | semua | ⬜ |
 | 16 | Artikel 3D (Pustaka) | Halaman depan `/artikel` jadi meja perpustakaan dengan Andi pustakawan, rak buku artikel dan mode Tanya pustakawan (P0–P5 di `docs/plans/artikel/PLAN-PUSTAKA.md`). Mengubah keputusan lingkup 3D 31 Okt untuk halaman depan Artikel saja | 12 (toko Solusi), 14C | 🟡 P0 selesai; P1, P2 (24 Nov) dan P3 (25 Nov) disetujui, belum di-commit; P5 QA selesai teknis (26 Nov), menunggu persetujuan akhir |
+| 17 | Tentang 3D (Museum) | Hero `/tentang` jadi balkon museum dengan Wildan penjaga museum (3D), lantai 4, 3, 2, 1 dan lobi sebagai section HTML dengan tombol lift (M0–M4 di `docs/plans/tentang/PLAN-MUSEUM.md`). Mengubah keputusan lingkup 3D 31 Okt untuk hero Tentang saja | 14B, 16 (pola Pustaka) | 🟡 M0–M3 disetujui. M4 direvisi 8 Des dari masukan tes HP, menunggu tes ulang dan review |
 
 Tahap 14 tidak bergantung pada 3D, jadi bisa dikerjakan kapan saja setelah tahap 1 kalau input tim sudah ada.
 
@@ -3485,3 +3486,127 @@ Urutan pengerjaan yang diusulkan. Mulai pengukuran HP untuk item 1 sejak awal. K
 
 - `main` lokal sudah sinkron dengan `origin/main` di `bbbe1fd`. Foto Abdul Aziz Azhari (Riau Home Cleaning), Wisnu (Nextive Gaming), dan Lily Sofrina (Jafa Indo Corpora) terpasang di polaroid K6, mode tumpuk, dan dialog cerita ID/EN. Ketiga WebP berukuran total sekitar 120 KB.
 - Build produksi 75 halaman, TypeScript, ESLint, dan Prettier lulus. Playwright memeriksa ketiga foto beserta nama dan dialog di adegan 3D desktop (ID) dan HP (EN), mode tumpuk desktop dan HP dalam kedua bahasa, serta fallback tanpa WebGL di desktop (EN). Pengujian ID memakai HTML hasil build karena rute `/` pada preview lokal mengembalikan redirect.
+
+### 2026-12-03 (Animasi Reels distributor air)
+
+- Sembilan adegan Three.js memakai karakter Bu Dewi dan Sinta dari website. Sumber animasi, naskah, serta proses render lokal ada di `tools/render/order-film/`. Hasilnya `assets/campaign/dari-owner-ke-ai.mp4`, dengan narasi sintetis bahasa Indonesia dan subtitle.
+- Pratinjau sembilan adegan diperiksa. Video akhir 720 × 1280, 24 fps, durasi 69,71 detik. Seluruh 1.673 frame dan audio AAC berhasil didekode. Video tersedia untuk review tim.
+
+### 2026-12-03 (Reels layar penuh)
+- Kamera dan overlay diubah untuk kanvas 9:16 penuh. Label Distributor / Pekanbaru dihapus. Pratinjau visual tanpa audio tersedia di `assets/campaign/owner-vertikal-visual.mp4`.
+- Sumber render menyiapkan narasi Sulafat per adegan. Audio final menunggu akses Gemini.
+- Narasi Sulafat bahasa Indonesia sudah dirender untuk sembilan adegan. MP4 final `assets/campaign/owner-vertikal-sulafat.mp4` berukuran 720 × 1280 dan berdurasi 92,125 detik. Seluruh 2.211 frame dan audio AAC berhasil didekode.
+
+### 2026-12-03 (Skill produksi Reels)
+
+- Aset dan rig yang diperlukan disalin ke repo mandiri `D:/Danslab/kreatekno-reels`. Katalog Codex mengenali `kreatekno-reels` sebagai skill pengguna yang aktif.
+- Uji ide laundry dengan dua pelanggan bernama Rina menghasilkan naskah, lima adegan vertikal, suara Indonesia Sulafat, dan MP4 H.264/AAC 720 × 1280 berdurasi 35,96 detik.
+
+### 2026-12-07 (Plan Tentang 3D: museum dengan Wildan; tanpa perubahan kode)
+
+- Permintaan user: hero Tentang berisi Wildan penjaga museum dalam 3D (seperti Andi di Artikel dan Heru di Solusi), section di bawahnya lantai museum dari HTML, acuan artefak "Tentang Kreatekno: Museum v3".
+- Dibaca: artefak (hero balkon dengan Wildan CSS, Lantai 4 → 1 dan Lobi, tombol lift; copy-nya sama dengan `pages.about` sekarang), `AboutPage.tsx`, `PLAN-PUSTAKA.md`, `world/meja/`, `cast/wildan.ts`.
+- Jawaban user: baju ikut artefak (atasan hitam, lanyard, papan klip), hero balkon, pemandu tanpa mode (menoleh dan menunjuk saat scroll pertama), lantai ikut artefak penuh.
+- Riset: three tetap 0.186.1; scroll-driven animations baru Baseline sejak Firefox 159 (dipakai hanya di `@supports`); pola scrollspy dengan `aria-current` dihapus di tautan tidak aktif. Tanpa library baru.
+- Dibuat: `docs/plans/tentang/PLAN-MUSEUM.md` (M0–M4), baris tahap 17.
+- Belum: persetujuan plan, implementasi.
+
+### 2026-12-07 (Tentang 3D M0: audit dan baseline; tanpa perubahan kode situs)
+
+- Plan Museum disetujui user ("Setuju, mulai M0").
+- Rilis: three `latest` 0.187.0 (sudah dikenal), tetap 0.186.1. Next.js 16.4.6 dan 16.5.0 tersedia tanpa advisory baru setelah 16.4.5; tidak diubah.
+- Baru: `tools/museum/wildan-home.mjs` (render Wildan Home K8, K9.1, K11, K12 pc/hp, `record`/`compare`). Diubah: `tools/pustaka/p5-budget.mjs` menerima `LCP_PATHS`.
+- Dicek (build produksi port 3200): Wildan Home dua run sama dalam toleransi (5/8 identik, sisanya ≤ 0,010%), lab Wildan dua run identik, `solusi-baseline` direkam (bibir 8 px di 11 viewport), `solusi-tokoh` direkam, `etalase-qa` 114/114, `p5-qa` 315/315, `tentang-qa` 178/178, LCP HP lab `/tentang` 912 ms, `/artikel` 1.012 ms, `/solusi` 1.444 ms. Rincian di `docs/plans/tentang/PLAN-MUSEUM.md` bagian 6.
+- Belum: review M0, M1.
+
+### 2026-12-07 (Tentang 3D M1: lantai museum HTML dan balkon CSS)
+
+- M0 disetujui ("Setuju, mulai M1"). Keputusan user: lift di bawah 980 px jadi pil horizontal di bawah layar.
+- Diubah: `site/components/about/AboutPage.tsx` (balkon + Lantai 4, 3, 2, 1, Lobi + CTA), `about.css` (ditulis ulang, awalan `mu-`), `site/messages/{id,en}.json` (`pages.about.museum`), `tools/legal/tentang-qa.mjs`. Baru: `site/components/about/MuseumLift.tsx`, `tools/museum/m1-shots.mjs`.
+- Dicek (build produksi): `tentang-qa` 248/248, Wildan CSS tidak menimpa teks hero di 360–1180 px, LCP HP lab `/tentang` 1.032 ms, typecheck, ESLint seluruh situs, Prettier, `next build`. Rincian di `docs/plans/tentang/PLAN-MUSEUM.md` bagian 7.
+- Belum: review user, tes HP fisik (server `site-prod-3300`), commit.
+
+### 2026-12-07 (Museum M2, Wildan penjaga museum)
+
+- M1 disetujui. M2 selesai teknis, menunggu review.
+- `site/world/cast/wildan.ts` membagikan badan, wajah, rambut, kaki dan pembuat lanyard. Varian baru `wildanPenjaga.ts` dan `penjagaPose.ts` memuat atasan hitam, kartu dan papan klip di tangan kiri. `lab.ts` mendaftarkan enam pose beserta interaksi klik. `site/world/index.ts` memperbarui cache pose luar setelah kru diposisikan ulang untuk memulihkan frame K11.
+- Lab Wildan Home 6/6 byte-identik dengan M0. Home 8/8 lulus (5 identik). Penjaga memakai 14.642 segitiga pada kualitas penuh dan 9.258 pada mode hemat, satu draw call dan satu atlas. Median pembangunan kualitas penuh 89 ms (7 sampel). Build 75 halaman, typecheck, ESLint, Prettier dan QA Tentang 248/248 lulus.
+- Sepuluh perbandingan sudut dan pose, ringkasan serta acuan tim ada di scratchpad `m2/`. Detail hasil ada di `docs/plans/tentang/PLAN-MUSEUM.md` bagian 8. Masih menunggu persetujuan model dan kerah bulat, integrasi balkon M3, tes HP fisik.
+
+### 2026-12-07 (Museum M2, perbaikan pinggang, bahu dan tengkuk penjaga)
+
+- Di `site/world/cast/wildanPenjaga.ts`, kelim menutup sabuk hingga bagian atas kaki celana, pangkal lengan membulat di pusat sendi dan belakang rahang memakai warna kulit. Empat sudut, enam pose serta perbandingan sebelum dan sesudah tersedia di scratchpad `m2/` dan `m2/fix/`. Wajah dari depan identik pada potongan kepala yang dibandingkan.
+- Build produksi 75 halaman. Enam PNG lab Wildan lama identik byte demi byte dengan M0. Home lulus 8/8 di PC dan HP (5 identik, selisih maksimum 0,00167%). Penjaga memakai 14.834 segitiga pada kualitas penuh dan 9.394 pada mode hemat dengan 1 draw call pada keduanya.
+- Typecheck, ESLint seluruh situs dan Prettier pada file penjaga lulus. Pemeriksaan Prettier seluruh situs masih menandai 41 file di luar perbaikan ini. Rincian geometri dan bukti visual ada di `docs/plans/tentang/PLAN-MUSEUM.md` bagian 8.5. Review visual user dan tes HP fisik masih menunggu.
+
+### 2026-12-07 (Museum M3 bagian 1, greybox balkon 3D)
+
+- M2 disetujui, termasuk kerah bulat dengan bidang V. Status M3: **greybox selesai, menunggu review**. Hero Tentang ID dan EN memakai set balkon baru, kamera meja dan pengendali pose idle. Render pertama menggantikan panggung CSS dengan crossfade 300 ms. Fallback tanpa WebGL, kehilangan konteks, reduced motion dan kembali dari lantai HTML sudah dicek.
+- Build produksi 75 halaman. Bibir depan pagar 8,000 px pada lima viewport di kedua bahasa. Hero memakai 18 draw call, 16.042 segitiga pada desktop/tablet dan 10.602 pada HP. Empat chunk dunia berjumlah 183,9 KiB gzip. Median pembangunan Wildan 77 ms dan median LCP HP 1.080 ms.
+- Baseline Solusi 11 viewport cocok dalam toleransi, Etalase lulus 114/114, Pustaka 315/315. Enam PNG lab Wildan Home identik byte demi byte dan delapan frame Home lulus ambang M0. Bukti visual di scratchpad `m3/`, angka dan hasil regresi selengkapnya di `docs/plans/tentang/PLAN-MUSEUM.md` bagian 9.
+- Review ukuran Wildan dan bukaan pagar mendahului gerak scroll, kursor tangan, serta cahaya dan material final. Tes HP fisik menunggu M4.
+- Pada build akhir, pose kasir desktop dan HP cocok dengan M0 dan QA Tentang lulus 248/248 menggunakan alat semula. Typecheck, ESLint dan Prettier pada lima file aplikasi lulus. Prettier seluruh situs masih menandai 41 file lama. Server di port 3200 sudah dihentikan.
+
+### 2026-12-08 (Museum M3 bagian 2, gerak dan material)
+
+- User menyetujui greybox balkon beserta skala Wildan dan bukaan pagar. Wildan membaca dan melirik, menoleh lalu menunjuk sekali saat scroll mencapai 12 px, serta bereaksi saat diklik atau disentuh. Reduced motion memakai pose baca diam. Atasan hitam mendapat cahaya tepi dan isi, lampu gantung menerangi dinding, dan material balkon sudah final.
+- Build produksi 75 halaman. Di empat render ID/EN, bibir pagar 8,000 px, 18 draw call, 16.042 segitiga di desktop/tablet dan 10.602 di HP. Dunia 184,4 KiB gzip, bangun Wildan median 82 ms, LCP HP lab median 1.136 ms. Server port 3200 sudah dihentikan.
+- Regresi bergiliran lulus. Enam PNG lab Wildan identik, Home 8/8, baseline dan pose Solusi cocok, Pustaka 315/315, Etalase 114/114 dan Tentang 248/248. Typecheck, ESLint dan Prettier lulus pada lingkup perubahan aplikasi.
+- M3 **selesai teknis, menunggu review** gerak dan keterbacaan bahu pada HP. M4 serta tes HP fisik belum dimulai. Detail di `docs/plans/tentang/PLAN-MUSEUM.md` bagian 10, gambar untuk chat di scratchpad `m3b/`.
+
+### 2026-12-08 (Museum M4, QA dan pengerasan)
+
+- Codex mengerjakan M4 lewat CLI. Kredit workspace Codex habis sebelum laporan akhir, jadi Claude menyelesaikan pemeriksaan dan catatan ini.
+- `tools/museum/m4-qa.mjs` baru: 11 viewport ID/EN untuk bibir pagar, Wildan utuh di panggung, lift dan keyboard, axe, reduced motion, tanpa WebGL, kehilangan konteks, pindah rute sebelum dunia siap, dan console. Semua lulus.
+- Yang diperbaiki:
+  - Posisi Wildan di HP (telapak keluar panggung).
+  - Jalur fokus tombol turun dan lift.
+  - Kanvas lama yang tersisa saat pindah rute.
+  - Label pemilih bahasa: "ID (Bahasa Indonesia)", berlaku di semua halaman.
+- Yang dikembalikan: perubahan Codex pada `tools/render/issue34.mjs` (kegagalan lama Home, di luar lingkup) dan salinan binding SWC di `node_modules`. Build tetap lulus tanpa salinan itu.
+- Dicek ulang pada build produksi:
+  - Tentang 248/248, Privasi 160/160, Pustaka 315/315, Etalase 114/114.
+  - Wildan lab 6/6 identik dan Home dalam toleransi.
+  - Typecheck, ESLint dan Prettier lulus.
+  - LCP HP `/tentang` 1.320 ms dan `/en/about` 1.264 ms. Chunk dunia 184,4 KiB gzip.
+- Belum: tes HP fisik, review, commit, dan keputusan perbaikan `site/world/index.ts` (K11). Detail di `docs/plans/tentang/PLAN-MUSEUM.md` bagian 11.
+
+### 2026-12-08 (Museum M4, revisi balkon)
+
+- Rel atas Museum naik ke 1,72 m. Panel navy opak dan tiang relief menutup celana dan kaki dari kamera hero. Fallback CSS memakai rel tinggi, panel solid, dan Wildan dengan papan klip serta pena.
+- Wildan menulis dengan ujung pena mengikuti kertas, sesekali melirik, serta kembali menulis setelah scroll pertama atau klik. Pada reduced motion, pose menulis diam. Lab memiliki pose `write`.
+- Build produksi 75 halaman selesai dengan cache font lokal dan binding SWC yang diverifikasi. Rincian revisi dan bukti cek ada di `docs/plans/tentang/PLAN-MUSEUM.md` bagian 12.
+- QA Museum 242/242 di 11 viewport ID dan EN. Bibir depan 8,000 px di seluruh matriks. Hero 19 draw call dan 16.102 segitiga, atau 10.662 pada mode hemat. Chunk Museum 185,7 KiB gzip. Typecheck, ESLint dan Prettier file revisi lulus.
+- LCP HP lab 1.200 ms untuk `/tentang` dan 1.324 ms untuk `/en/about`. Tentang 248/248, Privasi 160/160, Pustaka 315/315 dan Etalase 114/114. Wildan lama identik pada enam PNG lab, dan Home lulus 8/8 dengan selisih maksimum satu piksel.
+- Tahap 17 tetap M4 selesai teknis, menunggu tes HP fisik dan review.
+- Koreksi pose menulis: papan condong 40° ke pengunjung, pena bergerak di sisi kertas dan kembali lewat sisi itu setelah menunjuk atau bereaksi. Bukti visual dan laporan ada di scratchpad `m4r2/`. Hasil verifikasi dan keterbatasan build dicatat di `docs/plans/tentang/PLAN-MUSEUM.md` bagian 12.1.
+- Verifikasi ulang (Claude) dengan build produksi normal:
+  - QA Museum lulus di 11 viewport, ID dan EN.
+  - Tentang lulus 248/248.
+  - Wildan lab identik dengan M0.
+  - TypeScript, ESLint dan Prettier lulus.
+- User memutuskan rel boleh melintas di belakang tombol CTA hero, jadi tombolnya tetap di tempat.
+- Server HP aktif di port 3300. Belum dites di HP fisik dan belum di-commit.
+
+### 2026-12-08 (Museum M4, masukan tes HP fisik)
+
+- User melaporkan balkon Museum memakai fallback CSS di Chrome Android saat Pustaka dan Solusi berhasil merender 3D. Emulasi laptop berhasil menampilkan Museum. Di Chromium, `document.fonts.load()` yang melempar `SyntaxError` mereproduksi kegagalan pada kode lama. Pada kode baru, font papan opsional. Kanvas memakai pola pemasangan Pustaka dan Solusi, dengan coba ulang konteks dan shader serta panel `?debug3d` untuk diagnosis di HP.
+- Kap, kabel dan sorot lampu berada di belakang isi pameran. Kap dan kabel dipendekkan dan dipindah ke celah antarpameran. Di HP, lantai dipadatkan lewat grid dua atau tiga kolom tanpa mengubah copy. Tinggi dokumen 375 × 812 berkurang dari 16.277 menjadi 8.332 px pada ID dan dari 16.080 menjadi 8.213 px pada EN. Tablet dan desktop mempertahankan tinggi baseline. Lift mengikuti lantai yang melewati titik tengah layar.
+- Build baru dan `next typegen` tertahan pada izin cache binding SWC. Pemeriksaan lokal memakai cache produksi sebelumnya dengan kode Museum terbaru. Temuan, pengukuran, QA dan rincian tes ulang HP dicatat di `docs/plans/tentang/PLAN-MUSEUM.md` bagian 13. Bukti ada di scratchpad `m4r3/`.
+- Museum lulus 242/242, Tentang 248/248, Privasi 160/160, Pustaka 315/315, dan Etalase 114/114. Enam PNG Wildan identik dengan M0. Median LCP HP lab 1.832 ms (ID) dan 1.804 ms (EN). TypeScript langsung, ESLint dan Prettier kode lulus. Server QA port 3200 sudah dihentikan.
+- Belum ada build produksi baru atau tes ulang di HP fisik. Penyebab spesifik pada perangkat user masih terbuka. Tidak ada commit atau push.
+- Verifikasi ulang (Claude) atas masukan tes HP, dengan build produksi normal:
+  - Museum lulus di 11 viewport (pada server hangat; pada server dingin hanya ada peringatan preload CSS global di 1920).
+  - Tentang 248/248, Privasi 160/160, Pustaka 315/315 dan Etalase 114/114 lulus.
+  - Wildan lab identik dengan M0.
+  - LCP HP: `/tentang` 968 ms dan `/en/about` 948 ms.
+  - TypeScript, ESLint dan Prettier lulus, dan `?debug3d` menampilkan "ready".
+  - Server HP aktif di port 3300. Menunggu tes ulang di HP fisik.
+- M4r4: tata letak HP Tentang mencapai 11.660 px ID dan 11.468 px EN pada 375 × 812. Kartu panjang menjadi satu kolom dan pintu Lobi mendapat baris sendiri. QA Tentang lulus 248/248, Museum lulus setelah pengulangan 1.024 px, dan lampu lolos pemeriksaan 320–1.440 px. Build baru tertahan izin SWC, server 3200 sudah berhenti, dan tes HP fisik menunggu. Rincian di `docs/plans/tentang/PLAN-MUSEUM.md` bagian 13.1.
+- Verifikasi M4r4 (Claude, build produksi normal): Museum lulus di 11 viewport, Tentang 248/248, Wildan lab identik, LCP HP `/tentang` 960 ms dan `/en/about` 996 ms (median), typecheck/ESLint/Prettier lulus. Tinggi HP 375 sekitar 14 layar. Server HP 3300 aktif, menunggu tes ulang.
+
+### 2026-12-08 (Navigasi dan footer)
+
+- Menu "Layanan" dihapus dari nav header (desktop dan menu HP). "Layanan" dan "Cara kerja" dihapus dari daftar "Halaman" di footer. `NAV_ITEMS` kini Solusi, Artikel, Tentang; kunci pesan `nav.services` dan `nav.how` dibiarkan.
+- Dunia 3D footer memakai kursor tangan (`cursor: pointer`) di atas kanvas, karena klik di lantai mengirim tokoh ke titik itu. Tidak dipasang saat reduced motion karena klik tidak berefek di sana.
+- Dicek: build produksi, header dan footer di `/tentang`, kursor kanvas, Tentang 248/248, Privasi 160/160, typecheck, ESLint, Prettier untuk file yang diubah. Belum di-commit.

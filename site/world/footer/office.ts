@@ -125,6 +125,8 @@ export async function mountOffice(
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   Object.assign(canvas.style, { width: "100%", height: "100%", display: "block", touchAction: "manipulation" });
+  // A click on the floor sends someone there, so the hand cursor says the strip is clickable (not under reduced motion).
+  if (!reduced) canvas.style.cursor = "pointer";
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(devicePixelRatio, saver ? 1.5 : 2));

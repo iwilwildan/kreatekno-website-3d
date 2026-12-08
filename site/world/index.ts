@@ -350,6 +350,8 @@ export async function mount(host: HTMLElement, opts: WorldOptions = {}) {
       }
       thoughts?.update(0);
       lastHeruKey = "";
+      // The room placement also moves Dewi off her outdoor mark if a shot starts at K11.
+      lastOutKey = "";
       // Bu Dewi is back in her K2 pose and face: beats 3–4 repose her
       dewiFace = "";
       lastDewiKey = "";

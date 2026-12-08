@@ -11,7 +11,13 @@ type Queued<N> = { name: N; start: number; end: number };
 
 export type Tokoh<N extends string> = ReturnType<typeof createTokoh<N>>;
 
-export function createTokoh<N extends string>(member: CastMember, poses: Record<N, Pose>, scale: number, base: N) {
+export function createTokoh<N extends string>(
+  member: CastMember,
+  poses: Record<N, Pose>,
+  scale: number,
+  base: N,
+  poseMember = applyPose,
+) {
   const hitMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
   const hitHead = new THREE.Mesh(new THREE.SphereGeometry(0.31, 8, 6), hitMaterial);
   const hitChest = new THREE.Mesh(new THREE.SphereGeometry(0.34, 8, 6), hitMaterial);
@@ -38,7 +44,7 @@ export function createTokoh<N extends string>(member: CastMember, poses: Record<
     const positions = bones.map((bone) => bone.position.clone());
     const rotations = bones.map((bone) => bone.quaternion.clone());
     const scales = bones.map((bone) => bone.scale.clone());
-    applyPose(member, poses[name], false);
+    poseMember(member, poses[name], false);
     const targetPositions = bones.map((bone) => bone.position.clone());
     const targetRotations = bones.map((bone) => bone.quaternion.clone());
     const targetScales = bones.map((bone) => bone.scale.clone());
@@ -120,6 +126,7 @@ export function createTokoh<N extends string>(member: CastMember, poses: Record<
         rect: Rect;
         mouse: { x: number; y: number; active: boolean };
         finePointer: boolean;
+        steadyArms?: boolean;
       },
     ) {
       const desired = poseAt(now);
@@ -190,8 +197,10 @@ export function createTokoh<N extends string>(member: CastMember, poses: Record<
           rig.root.position.y -= (0.04 * env) / scale;
           head.rotation.x -= 0.28 * Math.exp(-u * 7);
           head.rotation.z += -hit.direction * 0.3 * env * Math.cos(u * 18 + 0.6);
-          rig.bone("upperArmL").rotation.z -= 0.5 * env;
-          rig.bone("upperArmR").rotation.z += 0.5 * env;
+          if (!o.steadyArms) {
+            rig.bone("upperArmL").rotation.z -= 0.5 * env;
+            rig.bone("upperArmR").rotation.z += 0.5 * env;
+          }
           if (u < 0.45) eyeL.scale.y = eyeR.scale.y = 0.12;
           if (hit.mouth && u >= 0.6) {
             hit.mouth = false;

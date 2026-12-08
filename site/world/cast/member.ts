@@ -97,6 +97,7 @@ export type MemberSpec = {
   neck?: boolean;
   /** Finger curl per hand (0 open … 1 fist). */
   curl?: { L?: number; R?: number };
+  handWeights?: (side: "L" | "R", figure: Figure) => Weights | string;
   /** Extra bones (e.g. a ponytail), in modelling space. */
   extraJoints?: Joint[];
   /** Spring bones among the extra joints, and the colliders they keep out of (modelling space). */
@@ -219,7 +220,7 @@ function* memberSteps(spec: MemberSpec, { saver = false }: { saver?: boolean } =
         new THREE.Vector3(1, 1, 1),
       ),
     );
-    fig.add(h, skin, "hand" + n);
+    fig.add(h, skin, spec.handWeights?.(n, fig) ?? "hand" + n);
   }
   lap("head");
   yield;

@@ -1,7 +1,10 @@
-// 14B QA: Tentang / About. One H1, no sideways scroll, sections in order, team portraits and client logos load,
-// canonical + hreflang, JSON-LD AboutPage (3 founders) + BreadcrumbList, WhatsApp buttons carry their section, no
-// em dash, no cookies or storage, reveal animation never hides content (reduced motion and after scrolling), axe on
-// main + footer, console clean. Home plaque (K9b) lists the same client logos and links here.
+// 14B QA: Tentang / About, as the Kreatekno Museum since Museum M1 (docs/plans/tentang/PLAN-MUSEUM.md). One H1 on
+// the balcony, no sideways scroll, the floors in order (balcony, 4, 3, 2, 1, lobby), team photo and client logos
+// load, canonical + hreflang, JSON-LD AboutPage (founder) + BreadcrumbList, WhatsApp buttons carry their section, no
+// em dash, no cookies or storage, reveal animation never hides content (reduced motion and after scrolling), the
+// lift (hidden on the balcony and at the closing CTA, one aria-current floor, vertical on wide screens and a
+// horizontal pill at the bottom below 980 px, links jump to their floor), axe on main + footer, console clean.
+// Home plaque (K9b) lists the same client logos and links here.
 // Usage: BASE=http://localhost:3000 node tools/legal/tentang-qa.mjs <output directory>
 // (screenshots stay in that directory, never in the repo)
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -30,13 +33,15 @@ const PAGES = [
     locale: "id",
     path: "/tentang",
     other: "/en/about",
-    title: "Sekilas Kreatekno",
+    title: "Partner AI yang mengerjakan, melatih, dan mendampingi.",
+    floors: ["balkon", "lantai-4", "lantai-3", "lantai-2", "lantai-1", "lobi"],
   },
   {
     locale: "en",
     path: "/en/about",
     other: "/tentang",
-    title: "Kreatekno at a glance",
+    title: "An AI partner that builds, trains and supports.",
+    floors: ["balcony", "floor-4", "floor-3", "floor-2", "floor-1", "lobby"],
   },
 ];
 const VIEWPORTS = [
@@ -46,7 +51,7 @@ const VIEWPORTS = [
   { width: 1280, height: 720 },
   { width: 1440, height: 900 },
 ];
-const SECTIONS = 9; // why, legal, team, belief, services, process, trusted, office, cta (h2)
+const SECTIONS = 10; // glance (visually hidden), why, legal, team, belief, services, process, trusted, office, cta
 const LOGO_COUNT = 11;
 const removedClient = /^(Dance School|Kringmie)$/;
 
@@ -100,7 +105,7 @@ for (const pg of PAGES) {
       return {
         h1: document.querySelectorAll("h1").length,
         firstSectionTitle: main
-          .querySelector(".about > :first-child h1")
+          .querySelector(".museum > :first-child h1")
           ?.textContent.trim(),
         h2: main.querySelectorAll("h2").length,
         overflow: document.documentElement.scrollWidth - window.innerWidth,
@@ -110,11 +115,11 @@ for (const pg of PAGES) {
         ].map((l) => [l.hreflang, new URL(l.href).pathname]),
         ldTypes: ld.map((d) => d["@type"] || "graph"),
         founders: about?.mainEntity?.founder?.map((f) => f.name) || [],
-        team: imgs(".about-team-photo img"),
-        logos: imgs(".about-logos img"),
-        clientNames: [
-          ...document.querySelectorAll(".about-logos li > span"),
-        ].map((name) => name.textContent.trim()),
+        team: imgs(".mu-photo img"),
+        logos: imgs(".mu-lwall img"),
+        clientNames: [...document.querySelectorAll(".mu-lwall li > span")].map(
+          (name) => name.textContent.trim(),
+        ),
         partnerBadges: document.querySelectorAll('img[alt="Odoo"]').length,
         wa: [...main.querySelectorAll("a[data-contact]")].map(
           (a) => `${a.dataset.src}:${a.dataset.intent}`,
@@ -124,6 +129,9 @@ for (const pg of PAGES) {
         cookie: document.cookie,
         reveal,
         lang: document.documentElement.lang,
+        floors: [...document.querySelectorAll("[data-floor]")].map(
+          (el) => el.id,
+        ),
       };
     });
 
@@ -177,11 +185,101 @@ for (const pg of PAGES) {
     );
     check(
       `${tag} whatsapp buttons`,
-      info.wa.join() === "about-cta:chat",
+      info.wa.join() === "about-hero:chat,about-cta:chat",
       info.wa.join(", "),
     );
     check(`${tag} no em dash`, info.emDash === 0, String(info.emDash));
     check(`${tag} lang`, info.lang === pg.locale, info.lang);
+    check(
+      `${tag} floors in order`,
+      info.floors.join() === pg.floors.join(),
+      info.floors.join(),
+    );
+
+    // the lift: hidden on the balcony, shown on the floors with one current floor, hidden at the closing CTA
+    const lift = async () =>
+      page.evaluate(() => {
+        const nav = document.querySelector(".mu-lift");
+        const r = nav.getBoundingClientRect();
+        const cur = [...nav.querySelectorAll("a[aria-current]")];
+        return {
+          links: nav.querySelectorAll("a").length,
+          off: nav.classList.contains("is-off"),
+          opacity: Number(getComputedStyle(nav).opacity),
+          inert: nav.inert,
+          current: cur.map((a) => [a.getAttribute("aria-current"), a.hash]),
+          rect: [r.left, r.top, r.right, r.bottom],
+          wide: r.width > r.height,
+        };
+      });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await wait(500);
+    const top = await lift();
+    check(`${tag} lift links`, top.links === 6, String(top.links));
+    check(
+      `${tag} lift hidden on the balcony`,
+      top.off && top.inert,
+      JSON.stringify(top),
+    );
+    await page.evaluate((id) => {
+      const el = document.getElementById(id);
+      window.scrollTo(0, el.offsetTop + el.offsetHeight / 2 - innerHeight / 2);
+    }, pg.floors[2]);
+    // the observer reports on its own frame (slow under SwiftShader): wait for the floor, at most 3 s
+    await page
+      .waitForFunction(
+        (id) =>
+          document.querySelector(".mu-lift a[aria-current]")?.hash === `#${id}`,
+        pg.floors[2],
+        { timeout: 3000 },
+      )
+      .catch(() => {});
+    await wait(400);
+    const mid = await lift();
+    const narrow = viewport.width < 980;
+    check(
+      `${tag} lift shown on floor 3 with one current floor`,
+      !mid.off &&
+        !mid.inert &&
+        mid.current.length === 1 &&
+        mid.current[0][0] === "true" &&
+        mid.current[0][1] === `#${pg.floors[2]}`,
+      JSON.stringify(mid.current),
+    );
+    check(
+      `${tag} lift ${narrow ? "horizontal at the bottom" : "vertical on the right"} and inside the window`,
+      mid.wide === narrow &&
+        mid.rect[0] >= 0 &&
+        mid.rect[1] >= 0 &&
+        mid.rect[2] <= viewport.width &&
+        mid.rect[3] <= viewport.height &&
+        (narrow
+          ? mid.rect[3] > viewport.height * 0.85
+          : mid.rect[0] > viewport.width * 0.85),
+      JSON.stringify(mid.rect),
+    );
+    if (viewport.width === 375 || viewport.width === 1440)
+      await page.screenshot({
+        path: join(out, `${pg.locale}-${viewport.width}-floor3.png`),
+      });
+    // a lift link takes the visitor to its floor
+    await page.locator(`.mu-lift a[href="#${pg.floors[4]}"]`).click();
+    await wait(1500);
+    const jumped = await page.evaluate((id) => {
+      const r = document.getElementById(id).getBoundingClientRect();
+      return { hash: location.hash, top: Math.round(r.top) };
+    }, pg.floors[4]);
+    check(
+      `${tag} lift jumps to floor 1`,
+      jumped.hash === `#${pg.floors[4]}` && Math.abs(jumped.top) < 120,
+      JSON.stringify(jumped),
+    );
+    await page.evaluate(() =>
+      document.querySelector(".mu-cta").scrollIntoView({ block: "center" }),
+    );
+    await wait(600);
+    const end = await lift();
+    check(`${tag} lift hidden at the CTA`, end.off, JSON.stringify(end));
     check(
       `${tag} no cookies or storage`,
       info.storage === 0 &&
@@ -212,6 +310,9 @@ for (const pg of PAGES) {
     }
 
     if (viewport.width === 1280) {
+      // axe reads colours mid-animation as faded: run it with the reveal animation off
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await wait(300);
       await page.addScriptTag({ content: AXE });
       const axe = await page.evaluate(async () => {
         const r = await window.axe.run(
@@ -228,6 +329,7 @@ for (const pg of PAGES) {
       const serious = axe.filter(
         (v) => v.impact === "serious" || v.impact === "critical",
       );
+      await page.emulateMedia({ reducedMotion: "no-preference" });
       check(
         `${tag} axe serious/critical`,
         serious.length === 0,

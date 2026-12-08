@@ -97,7 +97,8 @@ const browser = await launch({ gpu: true });
 }
 
 // ---------- mobile LCP ----------
-for (const path of ["/artikel", "/solusi"]) {
+// LCP_PATHS=/artikel,/solusi,/tentang adds pages (Museum M0 measures /tentang before the 3D hero)
+for (const path of (process.env.LCP_PATHS || "/artikel,/solusi").split(",")) {
   const lcps = [];
   for (let i = 0; i < 5; i++) {
     const context = await browser.newContext({
