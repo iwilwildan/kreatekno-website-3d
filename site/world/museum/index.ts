@@ -93,25 +93,23 @@ function startMuseum(
   guard.mesh.scale.setScalar(scale);
   // Telapak berada di balik bibir balkon, masih di dalam scissor kamera HP dan desktop.
   guard.mesh.position.set(1.95, 0.24, -2.85);
-  applyPenjagaPose(guard, PENJAGA_POSES.write);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const poses = { ...PENJAGA_POSES, glance: penjagaGlance };
+  const defaultPose = () => (reduced.matches ? "write" : "glance");
+  applyPenjagaPose(guard, poses[defaultPose()]);
   scene.add(guard.mesh);
   guard.springs?.reset();
   const writingArm = penjagaWritingArm(guard);
-  const glanceDelay = () => 5 + Math.random() * 4;
-  let writingTime = 0;
-  let nextGlance = glanceDelay();
-  const tokoh = createTokoh<keyof typeof PENJAGA_POSES | "glance">(
-    guard,
-    { ...PENJAGA_POSES, glance: penjagaGlance },
-    scale,
-    "write",
-    (member, pose, face) => {
-      applyPenjagaPose(member, pose, face, pose === PENJAGA_POSES.write ? writingTime : 0);
-      writingArm.capture();
-    },
-  );
+  const writeDelay = () => 6 + Math.random() * 4;
+  const writeDuration = 2.5;
+  let cycleTime = 0;
+  let nextWrite = writeDelay();
+  const tokoh = createTokoh<keyof typeof poses>(guard, poses, scale, defaultPose(), (member, pose, face) => {
+    const writingTime = pose === poses.write ? Math.max(0, cycleTime - nextWrite) : 0;
+    applyPenjagaPose(member, pose, face, writingTime);
+    writingArm.capture();
+  });
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const hero = stage.closest<HTMLElement>(".mu-hero")!;
   const lip = new THREE.Vector3();
   const fine = matchMedia("(hover: hover) and (pointer: fine)");
@@ -160,10 +158,10 @@ function startMuseum(
     if (event.button !== 0 || !hits(event.clientX, event.clientY)) return;
     tokoh.act([["click", 0.85]], false);
     tokoh.poke(event.clientX, stage.getBoundingClientRect(), camera);
-    restartWriting();
+    restartCycle();
   }
   function guide() {
-    restartWriting();
+    restartCycle();
     tokoh.act(
       [
         ["look", 0.85],
@@ -172,13 +170,13 @@ function startMuseum(
       reduced.matches,
     );
   }
-  function restartWriting() {
-    writingTime = 0;
-    nextGlance = glanceDelay();
-    tokoh.setBase("write");
+  function restartCycle() {
+    cycleTime = 0;
+    nextWrite = writeDelay();
+    tokoh.setBase(defaultPose());
   }
   function motionChange() {
-    restartWriting();
+    restartCycle();
     tokoh.reset();
     leave();
     invalidate();
@@ -247,10 +245,10 @@ function startMuseum(
     renderer.setViewport(r.left, h - r.bottom, r.width, r.height);
     // Jaga tempo pose ketika render melambat. Pegas punya batas substep sendiri.
     const dt = reduced.matches || !last ? 0 : Math.min((now - last) / 1000, 0.2);
-    if (!tokoh.queued && !tokoh.hit) {
-      writingTime += dt;
-      if (writingTime >= nextGlance + 1) restartWriting();
-      else tokoh.setBase(writingTime >= nextGlance ? "glance" : "write");
+    if (!reduced.matches && !tokoh.queued && !tokoh.hit) {
+      cycleTime += dt;
+      if (cycleTime >= nextWrite + writeDuration) restartCycle();
+      else if (cycleTime >= nextWrite) tokoh.setBase("write");
     }
     const restore = tokoh.update(now / 1000, dt, {
       first: !ready,
@@ -259,6 +257,7 @@ function startMuseum(
       rect: r,
       finePointer: fine.matches,
       steadyArms: true,
+      smoothHeadFollow: true,
       mouse: { ...mouse, active: mouse.active && tokoh.base === "glance" && !tokoh.queued },
     });
     const restorePen = writingArm.apply(!ready || reduced.matches ? 1 : 1 - Math.exp(-dt * 9));

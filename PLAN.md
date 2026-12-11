@@ -3610,3 +3610,9 @@ Urutan pengerjaan yang diusulkan. Mulai pengukuran HP untuk item 1 sejak awal. K
 - Menu "Layanan" dihapus dari nav header (desktop dan menu HP). "Layanan" dan "Cara kerja" dihapus dari daftar "Halaman" di footer. `NAV_ITEMS` kini Solusi, Artikel, Tentang; kunci pesan `nav.services` dan `nav.how` dibiarkan.
 - Dunia 3D footer memakai kursor tangan (`cursor: pointer`) di atas kanvas, karena klik di lantai mengirim tokoh ke titik itu. Tidak dipasang saat reduced motion karena klik tidak berefek di sana.
 - Dicek: build produksi, header dan footer di `/tentang`, kursor kanvas, Tentang 248/248, Privasi 160/160, typecheck, ESLint, Prettier untuk file yang diubah. Belum di-commit.
+
+### 2026-12-11 (Tentang, siklus tatapan dan tulisan Wildan)
+
+- Di hero Museum, Wildan memegang papan dengan pena terangkat dan mengikuti mouse selama pose `glance`. Setelah jeda acak 6 sampai 10 detik, ia menunduk dan menulis selama 2,5 detik. Klik dan panduan lift mengembalikannya ke `glance` dengan jeda baru. Reduced motion tetap memakai pose `write` statis.
+- Playwright pada dev server `/tentang` merekam siklus lengkap di desktop 1120 × 760 dan emulasi HP sentuh 390 × 844. Jarak ujung pena dari kertas dalam koordinat model adalah 0,025 saat diam dan minimal 0,0006 selama siklus. Di desktop, gerak kepala dan mata, kursor hover, klik saat menulis, reaksi poke, urutan look dan point, serta reduced motion lulus pemeriksaan.
+- TypeScript, ESLint, Prettier kode dan format entri ini lulus. Prettier untuk seluruh `PLAN.md` masih memberi peringatan yang juga muncul pada versi sebelum perubahan. Cache build lokal `.next` dibangun ulang dengan font proyek dari cache dan pemuatan SWC untuk ekstraktor opsional ditunda. Di konsol browser, hanya permintaan skrip debug Vercel Analytics yang gagal karena pembatasan jaringan. Belum diuji di HP fisik.

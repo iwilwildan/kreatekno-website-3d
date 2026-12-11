@@ -28,6 +28,7 @@ export function createTokoh<N extends string>(
   let hit: { start: number; direction: number; mouth: boolean } | null = null;
   let headYaw = 0;
   let headPitch = 0;
+  let idleYaw = 0;
 
   const poseAt = (now: number) => {
     queue = queue.filter((item) => item.end > now);
@@ -127,6 +128,7 @@ export function createTokoh<N extends string>(
         mouse: { x: number; y: number; active: boolean };
         finePointer: boolean;
         steadyArms?: boolean;
+        smoothHeadFollow?: boolean;
       },
     ) {
       const desired = poseAt(now);
@@ -171,7 +173,14 @@ export function createTokoh<N extends string>(
         const follow = 1 - Math.exp(-dt * 7);
         headYaw = THREE.MathUtils.lerp(headYaw, targetYaw, follow);
         headPitch = THREE.MathUtils.lerp(headPitch, targetPitch, follow);
-        head.rotation.y += mouse.active ? headYaw : Math.sin(now * 0.45) * 0.14;
+        const sway = Math.sin(now * 0.45) * 0.14;
+        if (o.smoothHeadFollow) {
+          // Saat tatapan berpindah dari kursor ke papan, baurkan juga ayunan kepala.
+          idleYaw = THREE.MathUtils.lerp(idleYaw, mouse.active ? 0 : sway, follow);
+          head.rotation.y += headYaw + idleYaw;
+        } else {
+          head.rotation.y += mouse.active ? headYaw : sway;
+        }
         head.rotation.x += headPitch;
         eyeL.position.x += headYaw * (0.01 / 0.61) - headPitch * 0.002;
         eyeR.position.x += headYaw * (0.01 / 0.61) - headPitch * 0.002;
