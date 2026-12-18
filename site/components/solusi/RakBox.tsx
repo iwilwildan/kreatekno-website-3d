@@ -95,8 +95,7 @@ function FitChips({ chips }: { chips: Chip[] }) {
 
 /**
  * One shelf box of the etalase (v1 13 Nov): status, cover (title, result, "Cocok untuk" chips) and app icons.
- * Shared by the etalase tiers and the "Solusi terkait" shelf on detail pages. `data-slot` and `data-color`
- * are read by the 3D shelf pass on `/solusi`; elsewhere CSS paints the box.
+ * Both the catalogue and the related shelf use the team colour on the slot for the CSS box.
  */
 export function RakBox({
   solution,
@@ -124,7 +123,7 @@ export function RakBox({
   return (
     <li className="slot" style={{ "--c": color } as React.CSSProperties}>
       <a className="prod" href={href} data-slug={solution.slug}>
-        <span className="pk" data-slot data-kind="solution" data-color={color}>
+        <span className="pk">
           <span className={solution.status === "ide" ? "st ide" : "st"}>
             <i />
             {STATUS[solution.status][locale]}

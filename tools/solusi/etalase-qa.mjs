@@ -1,5 +1,5 @@
 // S5b R5: browser QA of the Solusi page after the 13 Nov etalase revision (v1 artefak 13 Nov).
-// Etalase (HTML + 3D), contact dialog, Cari, Kartu masalah, hasil, ID/EN, reduced motion, no WebGL,
+// Etalase (HTML/CSS), contact dialog, Cari, Kartu masalah, hasil, ID/EN, reduced motion, no WebGL,
 // budgets and axe. Run against a production build.
 // Usage: BASE=http://localhost:3100 node tools/solusi/etalase-qa.mjs <output directory>
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -93,18 +93,14 @@ async function axe(page, scope, name) {
       [context, contrast],
     );
   // The site-wide header (shared with Home) is reported on its own, outside the Solusi verdict.
-  // With WebGL the shop room, shelf boxes and face panels are painted on the canvas, which axe cannot see (it
-  // reads the transparent CSS behind them), so the shelves' contrast is judged in the no-WebGL run,
-  // where the same colours are CSS backgrounds.
+  // Only the hero has a WebGL background. Check catalogue contrast in both modes.
   const gl = await page.evaluate(() =>
     Boolean(document.querySelector(".solusi-world-ready")),
   );
   const v = [
     ...(await run({ exclude: [["header"]] }, false)),
     ...(await run({
-      exclude: gl
-        ? [["header"], [".etalase .tiers"], [".toko-hero"]]
-        : [["header"]],
+      exclude: gl ? [["header"], [".toko-hero"]] : [["header"]],
     })),
   ].filter((x, i, all) => all.indexOf(x) === i);
   check(
@@ -153,7 +149,25 @@ async function etalase(browser, view, locale) {
         ),
       ),
       overflowX: document.documentElement.scrollWidth > innerWidth + 1,
-      rak: window.__solusi.rak,
+      painted: prods.every((a) => {
+        const box = a.querySelector(".pk");
+        const face = getComputedStyle(box, "::before");
+        return (
+          box.offsetWidth === 216 &&
+          box.offsetHeight === 305 &&
+          face.backgroundImage.includes("linear-gradient") &&
+          face.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+          getComputedStyle(a.parentElement, "::after").backgroundImage.includes(
+            "radial-gradient",
+          )
+        );
+      }),
+      planks: [...document.querySelectorAll(".etalase .plank")].filter((p) =>
+        getComputedStyle(p, "::before").backgroundImage.includes(
+          "linear-gradient",
+        ),
+      ).length,
+      hasRackPass: "rak" in window.__solusi,
       drawCalls: window.__solusi.drawCalls,
       tris: window.__solusi.renderTriangles,
     };
@@ -175,9 +189,9 @@ async function etalase(browser, view, locale) {
   check(scope, "etalase: tanpa scroll horizontal halaman", !et.overflowX);
   check(
     scope,
-    "rak 3D: 17 kotak dan 7 papan tergambar",
-    et.rak.boxes === 17 && et.rak.planks === 7 && et.rak.rows > 0,
-    et.rak,
+    "rak CSS: kotak 216 × 305, bayangan dan 7 papan tanpa renderer rak",
+    et.painted && et.planks === 7 && !et.hasRackPass,
+    et,
   );
   check(
     scope,
@@ -211,12 +225,20 @@ async function etalase(browser, view, locale) {
     await wait(page, 450);
     const lift = {
       html: await rel(),
-      gl: await page.evaluate(() => window.__solusi.rak.firstLift),
+      shadow: await page.evaluate(
+        () =>
+          new DOMMatrix(
+            getComputedStyle(
+              document.querySelector(".etalase .slot"),
+              "::after",
+            ).transform,
+          ).a,
+      ),
     };
     check(
       scope,
-      "hover: kotak HTML dan 3D naik 6 px",
-      Math.abs(lift.html - 6) < 0.6 && Math.abs(lift.gl - 6) < 0.6,
+      "hover: kotak naik 6 px dan bayangan menyempit 25%",
+      Math.abs(lift.html - 6) < 0.6 && Math.abs(lift.shadow - 0.75) < 0.01,
       lift,
     );
     await page.screenshot({
@@ -644,25 +666,25 @@ async function fallbacks(gpuBrowser, noGlBrowser) {
     !(await r.page.evaluate(() => window.__solusi.boxes.moving)),
   );
   await r.ctx.close();
-  // no WebGL: flat etalase, Cari as HTML cards, Kartu still works
+  // No WebGL: the same shelf, Cari as HTML cards.
   const n = await open(noGlBrowser, "desktop", "/solusi");
   await wait(n.page, 2500);
-  const flat = await n.page.evaluate(() => ({
+  const shelf = await n.page.evaluate(() => ({
     ready: document
       .querySelector(".solusi-page")
       .classList.contains("solusi-world-ready"),
-    pkBg: getComputedStyle(document.querySelector(".etalase .pk"))
+    pkBg: getComputedStyle(document.querySelector(".etalase .pk"), "::before")
       .backgroundColor,
     coverBg: getComputedStyle(document.querySelector(".etalase .cover"))
       .backgroundColor,
   }));
   check(
     "desktop/no-webgl",
-    "etalase versi datar: kotak warna tim, sampul #F1F1F5",
-    !flat.ready &&
-      flat.pkBg !== "rgba(0, 0, 0, 0)" &&
-      flat.coverBg === "rgb(241, 241, 245)",
-    flat,
+    "etalase tanpa WebGL: kotak warna tim, sampul #DAD7E7",
+    !shelf.ready &&
+      shelf.pkBg !== "rgba(0, 0, 0, 0)" &&
+      shelf.coverBg === "rgb(218, 215, 231)",
+    shelf,
   );
   await n.page.screenshot({ path: join(out, "desktop-no-webgl-etalase.png") });
   await n.page.evaluate(() =>

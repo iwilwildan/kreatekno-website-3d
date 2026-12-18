@@ -17,7 +17,6 @@ import {
   pinHeroLip,
   servedPhoneCameraTarget,
 } from "../meja/kamera";
-import { buildRakPass, type RakOptions } from "../meja/rak";
 import { createTokoh } from "../meja/tokoh";
 import { buildPustaka } from "../sets/pustaka";
 import { buildDeskBooks, type DeskBookInput } from "./buku";
@@ -44,24 +43,6 @@ const EXCLUDED =
   "button,a,input,select,textarea,.pustaka-copy,.focus-heading,.kartu-pinjam,.result-bar,.result-grid,.tanya-all,[data-book-summary]";
 /** Andi turns toward the wall bookcase on his left to fetch books (radians). */
 const TURN = 1.25;
-
-/** The article shelf below the hero: books instead of the etalase's boxes (world/meja/rak.ts). */
-const SHELF: RakOptions = {
-  section: ".rak-buku",
-  frame: ".frame",
-  plank: ".plank",
-  item: ".buku[data-slot]",
-  cover: ".sampul",
-  slot: ".slot",
-  track: ".track",
-  depth: 40,
-  radius: 3,
-  coverRadius: 6,
-  plankColor: "#B4A9D5",
-  panelColor: "#fffdf6",
-  fallbackColor: "#8a5cc8",
-  pages: { board: 6, inset: 5, color: "#f4ecd6" },
-};
 
 export function mountPustakaWorld(
   stage: HTMLElement,
@@ -119,7 +100,6 @@ export function mountPustakaWorld(
   tokoh.hitHead.name = "pustakawan-hit-head";
   tokoh.hitChest.name = "pustakawan-hit-chest";
   scene.add(tokoh.hitHead, tokoh.hitChest);
-  const rakPass = buildRakPass(SHELF);
   const books = buildDeskBooks(scene, opts.display);
 
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
@@ -334,7 +314,6 @@ export function mountPustakaWorld(
       renderer.render(scene, camera);
       restore();
     }
-    const rackVisible = mode === "shop" && rakPass.render(renderer, innerWidth, innerHeight);
     const lip = new THREE.Vector3(camera.position.x, LIP_Y, 0).project(camera);
     const lipY = r.top + (1 - (lip.y + 1) / 2) * r.height;
     const at = (v: THREE.Vector3) => {
@@ -371,8 +350,6 @@ export function mountPustakaWorld(
           scale: books.scale,
           rows: books.rows,
         },
-        rackVisible,
-        rak: rakPass.stats,
         book: bookBlend,
         stampHeld: stampBlend,
         stampY: desk.stamp.position.y,
@@ -597,7 +574,6 @@ export function mountPustakaWorld(
       reducedQuery.removeEventListener("change", onMotionChange);
       canvas.removeEventListener("webglcontextlost", onLost);
       root?.classList.remove("librarian-hit", "book-hit");
-      rakPass.dispose();
       books.dispose();
       tokoh.dispose();
       desk.dispose();

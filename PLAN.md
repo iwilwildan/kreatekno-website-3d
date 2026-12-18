@@ -3616,3 +3616,61 @@ Urutan pengerjaan yang diusulkan. Mulai pengukuran HP untuk item 1 sejak awal. K
 - Di hero Museum, Wildan memegang papan dengan pena terangkat dan mengikuti mouse selama pose `glance`. Setelah jeda acak 6 sampai 10 detik, ia menunduk dan menulis selama 2,5 detik. Klik dan panduan lift mengembalikannya ke `glance` dengan jeda baru. Reduced motion tetap memakai pose `write` statis.
 - Playwright pada dev server `/tentang` merekam siklus lengkap di desktop 1120 × 760 dan emulasi HP sentuh 390 × 844. Jarak ujung pena dari kertas dalam koordinat model adalah 0,025 saat diam dan minimal 0,0006 selama siklus. Di desktop, gerak kepala dan mata, kursor hover, klik saat menulis, reaksi poke, urutan look dan point, serta reduced motion lulus pemeriksaan.
 - TypeScript, ESLint, Prettier kode dan format entri ini lulus. Prettier untuk seluruh `PLAN.md` masih memberi peringatan yang juga muncul pada versi sebelum perubahan. Cache build lokal `.next` dibangun ulang dengan font proyek dari cache dan pemuatan SWC untuk ekstraktor opsional ditunda. Di konsol browser, hanya permintaan skrip debug Vercel Analytics yang gagal karena pembatasan jaringan. Belum diuji di HP fisik.
+
+### 2026-12-18 (Perbandingan rak Solusi)
+
+- Membandingkan etalase 3D di `/solusi` dan rak HTML/CSS “Solusi terkait” di detail Order Grup dengan Playwright pada lebar 1440 dan 390 px. Keduanya memakai kotak 216 × 305 px. Pada 390 px, lebar bagian dalam rak masing-masing 370 dan 338 px. HTML 17 detail Indonesia memuat dua rekomendasi per rak.
+- Pemeriksaan memakai HTML dan aset build lokal karena `next start` gagal memuat modul native SWC. Belum diuji di HP fisik. Tidak ada perubahan aplikasi.
+
+### 2026-12-18 (Prototipe rak CSS Solusi untuk review)
+
+- Sesuai persetujuan user, prototipe di `tools/solusi/rak-css/` membandingkan rak 3D dan CSS dengan satu sakelar. Jalankan `node tools/solusi/rak-css/preview.mjs` setelah build situs, buka `http://127.0.0.1:3375/solusi`. Preview memakai HTML dan aset build lokal karena server dev mengalami redirect berulang. Gaya diterapkan ke tujuh tingkat agar beban scroll bisa dibandingkan. Tidak ada perubahan di `site/` atau library baru.
+- Mengikuti [web.dev](https://web.dev/articles/animations-guide) dan [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/background-blend-mode), gradien statis mengikuti warna tim. Gerak memakai transform, kotak naik 6 px dan bayangan menyempit 25%. Hanya di preview, `display: contents` membuat renderer melewati rak CSS. Hero tetap dirender seperti biasa.
+- `node tools/solusi/rak-css/check.mjs` lulus pada 1440×900, 820×1180 dan 390×844 di laptop. Baris Marketing pada DPR 1 saat diam, hover atau digeser memiliki selisih absolut rata-rata per kanal 0,422–0,515 dari 255. Sebanyak 1,10–1,53% piksel berbeda lebih dari 10 pada setidaknya satu kanal. Posisi kotak, fokus keyboard, scroll horizontal, reduced motion, tautan detail dan jumlah kotak dicek. Tampilan HP DPR 2 diperiksa secara visual. Screenshot hanya di chat.
+- Dua pengukuran per mode saat scroll, masing-masing 60 interval requestAnimationFrame. Panggilan gambar WebGL rak turun dari 7–13 menjadi 0. Laju callback desktop 43–48 menjadi 115–117 per detik, tablet 42–56 menjadi 111–148, emulasi HP 180 menjadi 166–180. Hasil lab belum mengukur FPS HP fisik. Sintaks JavaScript dan Prettier prototipe lulus.
+- Menunggu review sebelum migrasi permanen dan penyamaan gaya Solusi Terkait. Belum ada commit atau push.
+
+### 2026-12-18 (Migrasi permanen rak Solusi ke HTML/CSS)
+
+- Setelah persetujuan user, etalase dan Solusi Terkait memakai gaya kotak, papan dan bayangan yang sama di `toko.css`. Bingkai ringkas di detail dan dua rekomendasinya tetap ada. Bayangan dibatasi selebar slot agar tidak menambah panjang scroll. Selektor [`:has()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has) hanya memeriksa tautan anak langsung.
+- Renderer Solusi tidak lagi membuat, menggambar atau membuang rak 3D. Renderer Artikel tetap memakai `buildRakPass` dengan konfigurasi buku. Hero, Cari dan Kartu tidak diubah. Alat pembanding di `tools/solusi/rak-css/` kini menerima path build sebelum migrasi dan memakai port 3376. Tidak ada sakelar di situs.
+- Build produksi 75 halaman, typecheck, ESLint dan Prettier berkas kode yang diubah lulus. QA etalase 114/114 dan RT1 41/41 lulus, termasuk ID/EN, geser, hover, fokus, Cari, Kartu, kontras dan fallback tanpa WebGL. Skrip S5 lama disesuaikan dan dicek sintaksnya. Rak Artikel tetap menggambar lima buku, enam draw call. Saat hanya rak Solusi terlihat, nol draw call dan nol segitiga. Tanpa JavaScript seluruh 17 kotak tersedia.
+- Playwright membandingkan build sebelum dan sesudah di 1440×900, 820×1180 dan 390×844. Tinggi bingkai dan lebar scroll tetap. Galat absolut rata-rata per kanal pada baris Marketing saat diam, hover atau digeser 0,423–0,515 dari 255. Tampilan etalase desktop dan HP serta detail Order Grup HP diperiksa di chat.
+- Preview lokal port 3375 menyajikan HTML dan aset build langsung karena `next start` mengembalikan redirect 307 berulang pada rute lokal. Middleware lokal dan HP fisik belum terverifikasi. Belum ada commit, push atau deploy.
+
+### 2026-12-18 (Preview lokal untuk tes rak)
+
+- Server preview build produksi dijalankan kembali sebagai proses latar di `127.0.0.1:3375`. Etalase ID/EN, detail Order Grup dan CSS rak merespons HTTP 200. Terhitung 17 kotak di etalase dan dua di detail. Hanya untuk laptop lokal, tanpa pengujian middleware atau HP fisik.
+
+### 2026-12-18 (Akses preview Solusi dari Wi-Fi)
+
+- Preview port 3375 juga berjalan di alamat Wi-Fi laptop dengan akses dibatasi ke subnet Wi-Fi yang sama. Dari laptop, halaman Solusi dan detail Order Grup merespons HTTP 200 lewat IP Wi-Fi. Aturan firewall tidak diubah. Koneksi dari HP fisik belum terverifikasi.
+
+### 2026-12-18 (Rencana P6 rak Artikel)
+
+- Draf [P6 di PLAN-PUSTAKA](docs/plans/artikel/PLAN-PUSTAKA.md#12-p6-migrasi-rak-buku-ke-htmlcss) mengikuti pilihan user agar semua perangkat mendapat tampilan rak 3D saat ini melalui HTML/CSS. Andi, buku dinding dan buku hasil Tanya di meja tetap 3D.
+- Playwright mengukur lima buku, bingkai, posisi dan 6 draw call rak pada 1440×900, 820×1180 dan 390×844. Hover naik 6 px, geser HP 230 px. Tampilan HP dibandingkan dengan versi tanpa WebGL. Ilustrasi buku di meja bergantung pada SVG sampul di rak.
+- Menunggu review rencana. Belum membuat prototipe, mengubah kode Artikel atau menguji di HP fisik.
+
+### 2026-12-18 (Pustaka P6.1, pembanding rak Artikel)
+
+- User menyetujui P6 dan meminta P6.1. [Prototipe pembanding](docs/plans/artikel/PLAN-PUSTAKA.md#124-hasil-p61) di `tools/pustaka/rak-css/` memakai snapshot HTML dan aset build di luar repo. Server lokal dan Wi-Fi port 3377 aktif saat pemeriksaan. Tidak ada perubahan aplikasi pada tahap ini.
+- Perbandingan 20 kondisi lulus. Tata letak dicek di 11 viewport, rak 3D memakai 6 draw call dan versi CSS 0. Sintaks skrip dan Prettier prototipe lulus. Render hanya di chat.
+- Belum diuji dari HP fisik. Menunggu review sebelum migrasi permanen. Belum ada commit atau push.
+
+### 2026-12-18 (Pustaka P6.2, migrasi permanen rak Artikel)
+
+- User menyetujui P6.2. [Rak Artikel](docs/plans/artikel/PLAN-PUSTAKA.md#125-hasil-p62) memakai HTML/CSS pada ID dan EN. Renderer rak dan modul bersama yang sudah tidak dipakai dilepas. Skrip P4/P5 membaca DOM. Andi dan buku di meja tetap 3D.
+- Build 75 halaman, typecheck, ESLint, Prettier dan perbandingan terhadap prototipe CSS pada 20 kondisi lulus. Bagian tes rak P5 lulus pada lebar 1440 dan 390 px. Navigasi tanpa WebGL dan tanpa JavaScript diperiksa di emulasi HP. Ilustrasi Tanya satu dan lima buku terkonfirmasi di desktop. Screenshot hanya di chat.
+- Preview statis port 3375 merespons melalui localhost dan IP Wi-Fi dari laptop. Middleware Next.js dan HP fisik belum diuji. Menunggu review sebelum regresi lengkap dan pemeriksaan anggaran P6.3. Belum ada commit atau push.
+
+### 2026-12-18 (Pustaka P6.3, regresi dan performa rak Artikel)
+
+- [Hasil P6.3](docs/plans/artikel/PLAN-PUSTAKA.md#126-hasil-p63). Tes P1 kini memeriksa sampul CSS tanpa WebGL. Alat baru `tools/pustaka/rak-css/scroll.mjs` mengukur interval frame rak lama dan baru. Tidak ada perubahan kode aplikasi pada P6.3.
+- Build 75 halaman, typecheck, ESLint, Prettier, pencarian 8/8, P1 256/256, P3, P5 315/315, Artikel 617/617, etalase Solusi 114/114 pada pengulangan, 44 kondisi tanpa JS atau WebGL dan 20 perbandingan visual terhadap 3D lulus. Server Next.js produksi port 3300 di IP Wi-Fi mengatasi pengalihan lokal untuk pengujian. Pengguna mengonfirmasi HP fisik lancar dan tampilan sesuai.
+- Rak 6 menjadi 0 draw call, JS dunia 170,4 KB gzip, median LCP lab 1.432 dan 1.196 ms. Waktu bangun Andi p95 186 ms pada tes awal melampaui target 150 ms, 104 ms pada pengulangan. Interval frame p95 membaik di kedua layar, jeda panjang desktop bervariasi. Belum ada pengukuran FPS di HP fisik. Menunggu review akhir. Belum ada commit, push atau deploy.
+
+### 2026-12-18 (Persetujuan migrasi rak Solusi dan Artikel)
+
+- Pengguna menyetujui P6.3 dan meminta commit dan push kedua migrasi ke `main`. Cakupan mencakup rak Solusi, Solusi terkait dan Artikel, penghapusan renderer rak bersama, skrip pembanding dan pengujian, serta dokumentasi.
+- Sebelum commit, HEAD lokal dan `origin/main` sama di `2a2694c`. Berkas lain di luar migrasi dan screenshot lokal dikecualikan. Hasil deploy produksi belum diperiksa.

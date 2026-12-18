@@ -1,5 +1,7 @@
 # Artikel 3D: meja perpustakaan dengan Andi (Pustaka)
 
+**18 Des 2026.** Migrasi permanen P6.2 dan [hasil pengujian P6.3](#126-hasil-p63) disetujui. Pengguna mengonfirmasi tampilan dan interaksi di HP fisik serta meminta commit dan push bersama migrasi rak Solusi ke `main`.
+
 _Disusun 24 Nov 2026 dari permintaan user dan jawaban interview hari yang sama. Status: plan disetujui 24 Nov ("Setuju, mulai P0"); P0 selesai dan di-commit 24 Nov; P1 selesai dan disetujui 24 Nov ("Mulai P2 di sesi baru"), belum di-commit (hasil di bagian 7); P2 selesai dan disetujui 24 Nov ("Setuju, lanjut P3"), belum di-commit (hasil di bagian 8); greybox P3 disetujui 25 Nov ("Lanjut langkah 2"); P3 selesai dan disetujui 25 Nov ("Setuju, P3 selesai"), belum di-commit (bagian 9). P4 selesai dan disetujui 26 Nov ("Setuju, lanjut P5"), belum di-commit (bagian 10); P5 selesai teknis (bagian 11). P1–P5 di-commit dan di-push ke `main` 26 Nov atas permintaan user ("commit semua dan push ke main"); **tes HP fisik belum**._
 
 Permintaan user: halaman depan `/artikel` dijadikan 3D seperti halaman depan Solusi. Solusi adalah meja kasir dengan Heru sebagai kasir; Artikel menjadi meja penjaga perpustakaan dengan Andi sebagai pustakawan, dan etalasenya berisi buku-buku artikel.
@@ -282,4 +284,80 @@ Waktu bangun Andi kini tercatat di `window.__pustaka.buildMs`.
 - Home: modul baru tidak diimpor dunia Home (hanya `andi.ts`, yang terbukti identik di P2); render K7 PC dan HP tampil normal, console bersih.
 - Typecheck, ESLint seluruh situs, Prettier file yang diubah, `next build` lulus.
 - **Belum:** persetujuan akhir user dan tes HP fisik (`site-prod-3300`). `s5-final.mjs` tetap usang (diusulkan terpisah). Tidak ada commit/push.
+
+## 12. P6 Migrasi rak buku ke HTML/CSS
+
+**Disetujui 18 Des 2026.** User memilih tampilan 3D saat ini sebagai acuan di semua perangkat, termasuk perangkat tanpa WebGL. Lingkup P6 hanya rak pajangan `#rak` di `/artikel` dan `/en/articles`. Andi, ruang perpustakaan, buku di dinding dan buku hasil Tanya di meja tetap 3D. Pertahankan halaman detail artikel, Home K7, Solusi, isi, urutan buku dan navigasi.
+
+### 12.1 Acuan visual dan interaksi
+
+Pengukuran Playwright pada build lokal 18 Des. Lima buku menghadap depan. Setiap buku berukuran 216 × 305 px dengan panel 184 × 219 px dan jarak antarbuku 14 px. Label papan “Semua bacaan” memiliki latar sendiri. Ketika rak terlihat, renderer rak memakai 6 draw call.
+
+| Layar | Bingkai rak | Posisi kiri buku pertama | Perilaku |
+| --- | --- | --- | --- |
+| 1440 × 900 | 1240 × 363 px | 152 px | Lima buku di tengah, tanpa panah |
+| 820 × 1180 | 756 × 363 px | 42 px | Mulai di kiri, panah dan geser |
+| 390 × 844 | 370 × 359 px | 18 px | Tanpa panah, geser 230 px ke buku kedua |
+
+Pada HP 390 px, versi CSS lama tanpa WebGL memiliki panel lebih terang dan kehilangan tepi atas buku. Gunakan render dengan WebGL sebagai acuan warna dan bentuk. Ketebalan buku 40 unit pada kemiringan 0,2 radian menghasilkan proyeksi sekitar 8 px di atas bidang depan. Kotak Solusi lebih tebal. Ukur warna langsung dari render buku, termasuk punggung, garis kertas krem, sisi atas dan bawah, sudut dan bayangan.
+
+### 12.2 Urutan kerja dan review
+
+1. **Prototipe pembanding.** Simpan acuan angka dan build lama di luar repo sebelum build ulang. Bandingkan satu rak lengkap dengan sakelar 3D/CSS khusus preview lokal. Posisi halaman, geseran rak, fokus dan ukuran layar harus sama. Gunakan HTML `BookSlot` dan `RakTrack` yang ada. Di `pustaka.css`, pertahankan punggung 13 px dengan dua garis jilid. Buat lapisan warna sampul, kertas, panel, tepi papan dan bayangan dengan CSS. Pertahankan ilustrasi, kategori, waktu baca, pemenggalan teks dan label papan. Hentikan penggambaran rak WebGL saat mode CSS aktif agar tidak ada lapisan ganda. Berhenti untuk review visual di laptop dan HP sebelum migrasi permanen.
+2. **Migrasi setelah persetujuan.** Terapkan gaya yang disetujui sejak render HTML awal. Hapus ketergantungan gaya rak pada `.pustaka-world-ready`. Pertahankan aturan untuk hero dan Tanya. Lepas `SHELF`, impor, pembuatan, pemanggilan render, statistik dan pembersihan `rakPass` dari `site/world/pustaka/index.ts`. Periksa semua pemakai sebelum menghapus modul `site/world/meja/rak.ts` yang sudah tidak dipakai Solusi. Bersihkan atribut khusus renderer di `PustakaPage.tsx` jika tidak ada pemakai lain. Pertahankan `--c`, `data-key` dan `.sampul-art svg` karena `world/pustaka/buku.ts` menyalin ilustrasi itu ke buku di meja. Jangan mengubah `RakTrack` bersama atau memasukkan sakelar preview ke situs.
+3. **Verifikasi dan review akhir.** Sesuaikan `tools/pustaka/p5-qa.mjs` dan `p4-shots.mjs` yang membaca statistik rak 3D. Ukur posisi, bayangan dan gaya CSS, lalu jalankan build produksi, typecheck, ESLint, Prettier berkas terkait, tes pencarian, P1, P3 fallback, P5, anggaran P5 dan regresi etalase Solusi. Sajikan preview di IP Wi-Fi laptop dan minta review di HP fisik. Screenshot hanya di chat.
+
+Panduan teknis yang dipakai adalah [gradien CSS MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/linear-gradient) untuk lapisan statis, [panduan animasi web.dev](https://web.dev/articles/animations-guide) untuk gerak dengan transform dan [scroll snap MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scroll-snap-type) untuk mempertahankan perilaku geser. Tidak perlu library baru.
+
+### 12.3 Kriteria penerimaan yang diusulkan
+
+- Bandingkan buku dan papan pada tampilan diam, hover, fokus keyboard serta posisi awal, tengah dan akhir saat digeser. Pada browser, font dan DPR yang sama, target selisih tata letak maksimal 1 px, galat absolut rata-rata per kanal maksimal 1 dari 255 dan maksimal 2% piksel dengan selisih di atas 10 pada salah satu kanal. Hitung per area buku dan papan, periksa juga potongan detail tepi kertas dan bayangan secara visual. Ambang ini usulan berdasarkan hasil Solusi. Perbedaan yang kasatmata tetap diperbaiki walau angka lulus.
+- Hover pada perangkat berpenunjuk dan fokus keyboard menaikkan buku 6 px dalam 200 ms. Bayangan menyempit 25% tanpa menambah lebar scroll. Pertahankan garis fokus, reduced motion, drag, panah, sentuhan, klik buku dan Back. Buku terakhir harus bisa dilihat utuh.
+- Uji 11 viewport P5, ID dan EN, DPR 1 dan 2 pada sampel utama, dengan dan tanpa WebGL, saat konteks hilang, serta keterbacaan rak tanpa JavaScript. Verifikasi hasil Tanya satu buku dan lima buku, ilustrasi sampul, ringkasan dan navigasi kembali.
+- Target rak adalah 0 draw call WebGL. Ukur terpisah dari hero saat keduanya terlihat. Bandingkan kelancaran scroll pada lintasan yang sama dan cek anggaran P5. Catat pengukuran HP fisik terpisah dari emulasi.
+
+### 12.4 Hasil P6.1
+
+- Untuk mengulang perbandingan setelah P6.2, jalankan `node tools/pustaka/rak-css/preview.mjs <snapshot-build-3D> [IPv4-Wi-Fi]` dengan snapshot sebelum migrasi. Preview port 3377 membuka `/artikel` dan `/en/articles` dalam mode CSS. Tambah `?rak=3d` untuk mulai dengan WebGL. Tombol di bawah rak menggunakan [aria-pressed](https://www.w3.org/WAI/ARIA/apg/patterns/button/). Tanpa WebGL, tombol 3D nonaktif.
+- HTML buku, SVG, tautan dan interaksi tetap dari build. Hanya preview ini memuat `p6.css` dan `p6.js`. Pembungkus rak memakai `display: contents` di mode CSS agar renderer melewati rak. Saat P6.2, lepas renderer rak langsung dan pertahankan kotak pembungkus normal untuk tautan `#rak`.
+- `node tools/pustaka/rak-css/check.mjs` lulus 20 kondisi pada 1440×900, 820×1180 dan 390×844 dengan sampel ID/EN dan DPR 1/2. Posisi buku, panel, bingkai dan scroll sama persis antarversi pada sampel tersebut. Galat rata-rata tertinggi per kanal 0,4822 untuk buku dan 0,9234 untuk papan. Proporsi tertinggi piksel dengan selisih lebih dari 10 pada setidaknya satu kanal 1,753%. WebGL rak 6 menjadi 0 draw call.
+- Pemeriksaan tata letak di 11 viewport P5 tanpa luapan horizontal. Hover, fokus, panah, posisi awal/tengah/akhir, klik buku dan Back, mode tanpa JavaScript, tanpa WebGL dan Tanya satu hasil pada reduced motion diperiksa. Selisih kecil tetap ada pada antialiasing tepi dan bayangan. Pengukuran berasal dari browser laptop. Menunggu review HP fisik dan persetujuan P6.2.
+
+### 12.5 Hasil P6.2
+
+- Rak di `/artikel` dan `/en/articles` memakai HTML dan CSS sejak halaman dibuka. Tepi kertas, jilid, papan dan bayangan mengikuti prototipe. Pembungkus `#rak`, tautan, SVG dan `RakTrack` tetap dipakai. Tombol pembanding hanya ada di prototipe.
+- Renderer rak beserta atribut khususnya sudah dilepas. Modul `world/meja/rak.ts` dihapus setelah pemakai terakhir pindah ke CSS. Andi, ruang dan buku hasil Tanya tetap memakai WebGL. Saat rak tampak dan hero di luar layar, pengukuran desktop menunjukkan 0 draw call. Skrip P4 dan P5 sekarang membaca ukuran dan gaya rak dari DOM.
+- Pada 20 kondisi yang sama dengan P6.1, perbandingan build permanen terhadap **mode CSS prototipe** menunjukkan posisi dan ukuran identik. Galat rata-rata tertinggi per kanal 0,0001 dari 255 untuk buku dan 0 untuk papan. Sampel mencakup 1440×900, 820×1180, 390×844, ID/EN, DPR 1/2, hover, fokus, panah serta posisi awal, tengah dan akhir.
+- Pada emulasi HP 390×844, tautan `#rak`, buka buku pertama dan kembali berhasil dengan WebGL, tanpa WebGL dan tanpa JavaScript. Pada desktop dengan reduced motion, pencarian `admin` menampilkan satu buku dan pencarian tanpa kecocokan menawarkan kelimanya. Ilustrasi SVG terkonfirmasi tergambar di semua sampul meja.
+- Build 75 halaman, typecheck, ESLint dan Prettier berkas kode terkait lulus. Preview statis build tersedia di port 3375 saat pengujian. Middleware Next.js dan HP fisik belum diuji. Menunggu review sebelum P6.3.
+
+### 12.6 Hasil P6.3
+
+**18 Des 2026.** Pengguna mengonfirmasi di HP fisik bahwa tampilan sesuai dan interaksi lancar setelah mencoba geser, membuka artikel dan kembali ke rak. Angka performa di bawah berasal dari laptop.
+
+#### Regresi pada build produksi
+
+- Build 75 halaman, typecheck, ESLint situs, Prettier dan tes pencarian 8/8 lulus. P1 tanpa WebGL lulus 256/256 setelah tes warna sampul yang masih membaca `data-color` diganti dengan pemeriksaan `--c`, latar dan lapisan kertas CSS. P3 lulus untuk WebGL nonaktif, kehilangan konteks serta keluar dan kembali sebelum dunia siap.
+- P5 lulus 315/315 pada 11 ukuran layar dengan sampel Inggris dan reduced motion di 1440 dan 390 px. Termasuk Tanya satu dan lima buku, ringkasan, keyboard, Escape, Back, 22 pemeriksaan axe untuk pelanggaran serius atau kritis dan konsol. Hero maksimal 48 draw call dan 18.658 segitiga. Tanya satu buku maksimal 36 draw call. Batas masing-masing 60 dan 80.000.
+- Perbandingan langsung snapshot WebGL P6.1 dan build permanen lulus 20/20 kondisi di 1440, 820 dan 390 px, dengan sampel ID/EN dan DPR 1/2. Geometri identik. Galat rata-rata tertinggi per kanal 0,4822 dari 255 untuk buku dan 0,9234 untuk papan. Maksimal 1,753% piksel berbeda lebih dari 10 pada satu kanal (batas 2%).
+- Pemeriksaan tambahan pada 11 ukuran × 2 bahasa × 2 mode (tanpa JavaScript atau tanpa WebGL) lulus 44/44 untuk ukuran buku, ilustrasi, tepi, tautan, keterjangkauan buku pertama dan terakhir serta lebar halaman.
+- Drag mouse pada lebar 820 px dan geser sentuh pada 390 px berpindah 230 px. Setelah konteks WebGL dihilangkan, posisi bertahan, buku kedua tetap dapat dibuka dan Back kembali ke `#rak` dengan posisi horizontal 230 px.
+- Daftar dan detail Artikel lulus 617/617. Etalase Solusi lulus 114/114 pada pengulangan terpisah. Saat beberapa rangkaian tes berjalan bersamaan, satu percobaan Solusi kehabisan waktu karena ringkasan lain menutupi tag yang hendak diklik. Pengulangan memakai klik biasa dengan pemeriksaan yang sama. Tidak ada perubahan pada aplikasi.
+- Server produksi dijalankan dari `site` memakai `npm run start -- -H 192.168.1.5 -p 3300`. Gunakan IP Wi-Fi aktif laptop. Pada binding `127.0.0.1`, rewrite lokal mengarah ke `localhost` dan terjadi pengalihan berulang. Binding IP Wi-Fi menghasilkan rewrite relatif, respons 200 untuk Artikel dan Solusi ID/EN, serta satu pengalihan dari `/id/artikel` ke `/artikel`. Tes P5 memakai Edge dengan GPU. Screenshot diproses dalam memori.
+
+#### Performa
+
+- `p5-budget.mjs` mencatat 170,4 KB gzip untuk dunia Pustaka dan Three.js (target ≤ 230 KB). Seluruh JS yang dimuat pada server Next.js 449,1 KB gzip dalam 23 file. Untuk perbandingan yang sepadan, dua snapshot statis diuji bergantian dengan 16 file per halaman. Total JS turun dari 366,5 ke 364,6 KB gzip dan bagian dunia 3D dari 172,4 ke 170,4 KB. Angka 16 dan 23 file berasal dari cara penyajian berbeda.
+- Pembuatan Andi, 7 pemuatan per rangkaian, median/p95 sesuai rumus P5 (nilai ke-4 dan ke-6 dari 7 sampel berurutan). Hasil pertama 132/186 ms, termasuk 2 dari 7 pemuatan di atas target 150 ms. Pengulangan 100/104 ms, maksimum 124 ms. Perbandingan snapshot bergantian menghasilkan 107/121 ms untuk versi lama dan 115/117 ms untuk versi baru. Waktu bervariasi. Pengukuran ini hanya mencakup `buildMember` untuk Andi.
+- LCP lab di 390×844, CPU diperlambat 4×, latensi 150 ms dan unduh 1,6 Mbps. Median lima pemuatan Artikel 1.432 ms dan 1.196 ms pada pengulangan (target < 2.500 ms), Solusi 1.556 ms. Lihat [perbedaan hasil lab dan lapangan](https://web.dev/articles/lab-and-field-data-differences).
+- `tools/pustaka/rak-css/scroll.mjs` membandingkan mode 3D snapshot port 3377 dan build permanen di `BASE`. Hero di luar layar, rak terlihat, lintasan vertikal 144 px pulang pergi dua kali, 180 interval per pengukuran, 3 pengukuran per versi per layar, urutan bergantian. Dua rangkaian masing-masing menghasilkan 540 interval per baris. Rak turun dari 6 ke 0 draw call WebGL.
+
+| Layar dan versi | Median (ms) | p95 (ms) | Interval > 33,34 ms |
+| --- | --- | --- | --- |
+| 1440×900 DPR 1, 3D | 11,1 / 11,1 | 16,8 / 17,0 | 3 / 6 |
+| 1440×900 DPR 1, CSS | 5,6 / 5,6 | 11,3 / 11,2 | 10 / 1 |
+| 390×844 DPR 2, 3D | 5,6 / 5,6 | 11,2 / 11,1 | 0 / 0 |
+| 390×844 DPR 2, CSS | 5,6 / 5,6 | 5,7 / 5,7 | 0 / 0 |
+
+Setiap pasangan angka menunjukkan percobaan pertama dan kedua. Interval `requestAnimationFrame` p95 lebih pendek di kedua layar. Jumlah jeda panjang di desktop bervariasi. Hasil ini mengukur panggilan browser di laptop. FPS HP fisik belum diukur.
 

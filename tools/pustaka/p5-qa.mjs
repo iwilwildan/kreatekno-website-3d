@@ -1,6 +1,6 @@
 // Pustaka P5: QA of /artikel and /en/articles with the 3D library desk, in 11 viewports.
 // Per viewport (ID; EN on 1440 and 390): the world is up, the hero lip gap is 8 px, Andi is on screen, the budget
-// (< 60 draw calls, < 80k triangles), no sideways scroll; the 3D shelf matches the HTML books and lifts the focused
+// (< 60 draw calls, < 80k triangles), no sideways scroll; the CSS shelf shows five books and lifts the focused
 // book 6 px; Tanya by keyboard (button, heading focus, card, Enter), one result and the "nothing matches" five,
 // number tags inside the window and not on top of each other, a tag focused by Tab opens its summary inside the
 // window, Escape closes the summary then the panel, Back returns to the shelf; axe on the shelf view and on Tanya
@@ -173,35 +173,39 @@ for (const [width, height] of VIEWPORTS) {
         `${hero.scrollX}px`,
       );
 
-      // the shelf: 3D books where the HTML books are; Tab to the first book lifts it 6 px
+      // Only the desk needs WebGL. Its book covers still read the SVG from each shelf link.
       await page.locator(".rak-buku .track").scrollIntoViewIfNeeded();
       await page.waitForTimeout(300);
       const shelf = await page.evaluate(() => {
-        window.__pustaka.render();
-        const s = window.__pustaka;
-        const b = document
-          .querySelector(".rak-buku .buku")
-          .getBoundingClientRect();
+        const books = [...document.querySelectorAll(".rak-buku .buku")];
+        const plank = document.querySelector(".rak-buku .plank");
         return {
-          visible: s.rackVisible,
-          boxes: s.rak.boxes,
-          first: s.rak.firstBox,
-          dom: { left: b.left, top: b.top },
+          rackPass: "rak" in window.__pustaka,
+          count: books.length,
+          plank: getComputedStyle(plank, "::before").backgroundImage.includes(
+            "linear-gradient",
+          ),
+          covers: books.every(
+            (book) =>
+              book.offsetWidth === 216 &&
+              book.offsetHeight === 305 &&
+              book.closest("[data-key]") &&
+              book.querySelector(".sampul-art svg") &&
+              getComputedStyle(book, "::after").backgroundImage.includes(
+                "linear-gradient",
+              ),
+          ),
         };
       });
       check(
-        `${tag} 3D shelf: five books on the HTML books`,
-        shelf.visible &&
-          shelf.boxes === 5 &&
-          Math.abs(shelf.first.left - shelf.dom.left) < 1 &&
-          Math.abs(shelf.first.top - shelf.dom.top) < 1,
+        `${tag} CSS shelf: five illustrated books without a WebGL rack pass`,
+        !shelf.rackPass && shelf.count === 5 && shelf.plank && shelf.covers,
         JSON.stringify(shelf),
       );
       // a real Tab (focus by script does not match :focus-visible, which lifts the book)
       await page.locator(".rak-buku .buku-link").nth(1).focus();
       await page.keyboard.press("Shift+Tab");
-      // SwiftShader draws few frames, so the 200 ms CSS lift can take a second to show: wait for it (3 s at most)
-      // (the HTML book first, without forcing renders; then the 3D book must follow it)
+      // Give the CSS transition time to finish on slow test machines.
       const lifted = () =>
         page
           .waitForFunction(
@@ -230,13 +234,23 @@ for (const [width, height] of VIEWPORTS) {
         await lifted();
       }
       const lift = await page.evaluate(() => {
-        window.__pustaka.render();
-        return window.__pustaka.rak.firstLift;
+        const link = document.activeElement;
+        const slot = link.closest(".slot");
+        const book = link.querySelector(".buku");
+        if (!slot || !book) return null;
+        return {
+          height:
+            slot.getBoundingClientRect().bottom -
+            book.getBoundingClientRect().bottom,
+          shadow: new DOMMatrix(getComputedStyle(slot, "::after").transform).a,
+        };
       });
       check(
-        `${tag} focused book lifts 6 px`,
-        Math.abs(lift - 6) < 0.6,
-        String(lift),
+        `${tag} focused book lifts 6 px and shadow narrows by 25%`,
+        lift &&
+          Math.abs(lift.height - 6) < 0.6 &&
+          Math.abs(lift.shadow - 0.75) < 0.03,
+        JSON.stringify(lift),
       );
       if (!reduced && locale === "id") {
         const v = await axe(page, [[".rak-buku"]]);

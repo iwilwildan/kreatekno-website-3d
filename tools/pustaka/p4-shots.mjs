@@ -1,5 +1,5 @@
-// Pustaka P4: the 3D shelf and Tanya pustakawan on the desk, in a few viewports, with the numbers the world
-// reports (books on the desk, tags on screen, shelf pass). Screenshots stay in OUT (chat only).
+// The CSS shelf and 3D books on the desk, with shelf dimensions and tag positions.
+// Screenshots stay in OUT (chat only).
 // Usage: BASE=http://localhost:3200 node tools/pustaka/p4-shots.mjs <absolute OUT> [term]
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -56,11 +56,13 @@ for (const [width, height] of VIEWPORTS) {
   await page.locator(".rak-buku .track").scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
   v.shelf = await page.evaluate(() => {
-    window.__pustaka.render();
+    const books = [...document.querySelectorAll(".rak-buku .buku")];
+    const track = document.querySelector(".rak-buku .track");
     return {
-      rackVisible: window.__pustaka.rackVisible,
-      rak: window.__pustaka.rak,
-      calls: window.__pustaka.drawCalls,
+      books: books.map((book) => book.getBoundingClientRect().toJSON()),
+      trackWidth: track.clientWidth,
+      scrollWidth: track.scrollWidth,
+      cssCover: getComputedStyle(books[0], "::after").backgroundColor,
     };
   });
   await page.screenshot({ path: join(OUT, `${key}-rak.png`) });

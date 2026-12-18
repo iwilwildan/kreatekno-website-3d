@@ -61,7 +61,8 @@ const shelf = (page) =>
       boxes: [...root.querySelectorAll(".slot")].map((li) => ({
         href: li.querySelector("a.prod").getAttribute("href"),
         slug: li.querySelector("a.prod").dataset.slug,
-        color: getComputedStyle(li.querySelector(".pk")).backgroundColor,
+        color: getComputedStyle(li.querySelector(".pk"), "::before")
+          .backgroundColor,
         title: li.querySelector(".ttl").textContent,
       })),
       plank: root.querySelector(".plank").textContent.trim(),

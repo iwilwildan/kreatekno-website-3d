@@ -152,9 +152,19 @@ try {
   await page.goto(`${base}/solusi`, { waitUntil: "networkidle" });
   await waitWorld(page);
   await page.locator(".etalase").scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => window.__solusi?.rackVisible);
   let world = await page.evaluate(() => window.__solusi);
-  check("orthographic catalogue renders", world.rackVisible === true);
+  check(
+    "CSS catalogue renders independently of WebGL",
+    !("rak" in world) &&
+      (await page
+        .locator(".etalase .pk")
+        .first()
+        .evaluate((box) =>
+          getComputedStyle(box, "::before").backgroundImage.includes(
+            "linear-gradient",
+          ),
+        )),
+  );
   check(
     "catalogue remains under draw-call budget",
     world.drawCalls < 60,

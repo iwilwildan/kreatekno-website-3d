@@ -6,12 +6,7 @@ import { TIM } from "@/content/solusi/taksonomi";
 import { RakBox } from "../RakBox";
 import { RakTrack } from "../RakTrack";
 
-/**
- * "Solusi terkait" as one etalase shelf (RT1, 21 Nov 2026): the same boxes as `/solusi`, each in its own team
- * colour, standing on one plank in the dark display window of the lilac counter. No 3D world on detail pages:
- * `detail.css` (`.etalase.is-mini`) paints the lit box faces, the contact shadows and the plank the 3D pass
- * draws on the etalase, measured from its render.
- */
+/** One catalogue tier with a compact frame and each solution in its own team's colour. */
 export function RakTerkait({
   slugs,
   locale,

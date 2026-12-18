@@ -17,7 +17,6 @@ import {
   servedPhoneCameraTarget,
 } from "../meja/kamera";
 import { buildSearchBoxes, type SearchBoxInput } from "./kotak";
-import { buildRakPass } from "../meja/rak";
 import { noteDFGLUT, releaseDFGLUT } from "../core/dfgLut";
 
 export type SolusiMode = "shop" | "cari" | "kartu";
@@ -40,7 +39,7 @@ const CASHIER_AT = new THREE.Vector3(1.95, -0.47, -2.85);
 const EXCLUDED =
   "button,a,input,select,textarea,.toko-copy,.focus-heading,.receipt,.result-bar,.search-results,.deck-area,.solusi-nav,[data-box-summary]";
 
-/** Shared S4/S5 shop renderer with orthographic catalogue and served-object passes. */
+/** The 3D shop, search results on the counter and flying cards. CSS draws the catalogue. */
 export function mountSolusiWorld(stage: HTMLElement, onReady: () => void, onLost: () => void): SolusiWorld | null {
   const canvas = document.createElement("canvas");
   canvas.className = "solusi-gl";
@@ -62,7 +61,6 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void, onLost
 
   const scene = new THREE.Scene();
   const shop = buildToko();
-  const rakPass = buildRakPass();
   const searchBoxes = buildSearchBoxes(scene);
   const flyingCard = buildFlyingCard(scene);
   scene.add(shop.group);
@@ -285,7 +283,6 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void, onLost
     } else {
       boxesMoving = false;
     }
-    const rackVisible = mode === "shop" && rakPass.render(renderer, innerWidth, innerHeight);
 
     const lip = new THREE.Vector3(camera.position.x, LIP_Y, 0).project(camera);
     const lipY = rect.top + (1 - (lip.y + 1) / 2) * rect.height;
@@ -332,8 +329,6 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void, onLost
           scale: searchBoxes.scale,
           rows: searchBoxes.rows,
         },
-        rackVisible,
-        rak: rakPass.stats,
         cardFlying: flyingCard.active,
         fps,
         render: draw,
@@ -574,7 +569,6 @@ export function mountSolusiWorld(stage: HTMLElement, onReady: () => void, onLost
       reducedQuery.removeEventListener("change", onMotionChange);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       root?.classList.remove("cashier-hit", "box-hit");
-      rakPass.dispose();
       searchBoxes.dispose();
       flyingCard.dispose();
       tokoh.dispose();

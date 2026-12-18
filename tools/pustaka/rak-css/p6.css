@@ -1,0 +1,291 @@
+/* P6.1 preview only. The shelf pass exits on a zero-sized section. Its room
+   keeps its normal height and the same backdrop. The hero and desk keep WebGL. */
+body:not([data-p6="3d"]) .pustaka-page:not(.focus) .rak-buku {
+  display: contents;
+}
+body:not([data-p6="3d"]) .rak-buku .room {
+  overflow: hidden;
+  background: inherit;
+}
+.p6-controls {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  padding: 4px;
+  background: white;
+  border: 1px solid #13195124;
+  border-radius: 32px;
+  box-shadow: 0 4px 18px #05071f35;
+}
+.p6-controls[hidden] {
+  display: none;
+}
+.p6-controls button {
+  min-height: 44px;
+  padding: 10px 18px;
+  background: white;
+  color: #131951;
+  font: 700 14px/20px var(--font-body);
+  white-space: nowrap;
+  border-radius: 24px;
+  cursor: pointer;
+}
+.p6-controls button[aria-pressed="true"] {
+  color: white;
+  background: #131951;
+}
+.p6-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.p6-controls button:focus-visible {
+  outline: 3px solid #641aa2;
+  outline-offset: 2px;
+}
+
+/* The existing ::before paints the spine. Both boards and the paper move
+   with the original book, without moving the title, artwork or badges. */
+body:not([data-p6="3d"]) .rak-buku .buku {
+  background: var(--foot, transparent);
+  box-shadow: none;
+}
+body:not([data-p6="3d"]) .rak-buku .buku::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -8px 0 1px;
+  pointer-events: none;
+  border-radius: 3px;
+  background-color: var(--c);
+  background-image:
+    var(--paper, linear-gradient(#ede5d0bf, #ede5d0bf)),
+    linear-gradient(to right, #ffffff, white calc(100% - 3px), #ececec),
+    linear-gradient(
+      var(--c) 1.5px,
+      transparent 3.5px 5.5px,
+      var(--c) 7.5px 8.5px,
+      transparent 10.5px calc(100% - 2px),
+      #0000001e
+    );
+  background-size:
+    calc(100% - 5px) var(--paper-size, 1px),
+    100% 100%,
+    100% 100%;
+  background-position:
+    left top 6px,
+    center,
+    center;
+  background-repeat: no-repeat;
+  background-blend-mode: normal, multiply, normal;
+  mask-image: linear-gradient(#0009, #000 1.5px);
+}
+/* Approximate the front-face lighting while retaining the original cover
+   colour on browsers without relative RGB support. */
+@supports (color: rgb(from white r g b)) {
+  body:not([data-p6="3d"]) .rak-buku .buku::after {
+    background-color: rgb(
+      from var(--c) calc(r * 0.89 + 3) calc(g * 0.89 + 1) calc(b * 0.94 + 1)
+    );
+  }
+}
+body:not([data-p6="3d"]) .rak-buku .sampul {
+  background: linear-gradient(
+    #e7e2e8 0 calc(100% - 1px),
+    #e7e2e8bf calc(100% - 1px)
+  );
+  box-shadow: 0 -1px #e7e2e840;
+}
+body:not([data-p6="3d"]) .rak-buku .slot {
+  position: relative;
+}
+body:not([data-p6="3d"]) .rak-buku .slot::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      transparent calc(100% - 1px),
+      var(--shade, #17003c33) calc(100% - 1px)
+    ),
+    radial-gradient(
+      ellipse 62% 20px at 50% calc(100% + 8.5px),
+      #000000c2 45%,
+      #000000b3 51%,
+      #0000009f 60%,
+      #00000080 68%,
+      #0000004b 81%,
+      transparent 100%
+    );
+  mask-image: linear-gradient(#0003, #000 0.75px);
+  transition: transform 200ms var(--ease-out);
+}
+/* When a book lifts, reveal the shadow behind its bottom edge. */
+body:not([data-p6="3d"]) .rak-buku .slot::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 5px;
+  height: 6px;
+  pointer-events: none;
+  z-index: 3;
+  background: radial-gradient(
+    ellipse 46.5% 21px at 50% calc(100% + 13.5px),
+    #0008 67%,
+    transparent 95%
+  );
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+@media (hover: hover) {
+  body:not([data-p6="3d"]) .rak-buku .slot:has(> .buku-link:hover)::before {
+    opacity: 1;
+  }
+  body:not([data-p6="3d"]) .rak-buku .slot:has(> .buku-link:hover)::after {
+    transform: scaleX(0.75);
+  }
+}
+body:not([data-p6="3d"])
+  .rak-buku
+  .slot:has(> .buku-link:focus-visible)::before {
+  opacity: 1;
+}
+body:not([data-p6="3d"])
+  .rak-buku
+  .slot:has(> .buku-link:focus-visible)::after {
+  transform: scaleX(0.75);
+}
+body:not([data-p6="3d"]) .rak-buku .plank {
+  z-index: 1;
+  background: transparent;
+}
+body:not([data-p6="3d"]) .rak-buku .plank::before {
+  content: "";
+  position: absolute;
+  inset: -10px 0 1px;
+  border-radius: 4px;
+  z-index: -1;
+  background: linear-gradient(
+    #8983ae 0.5px,
+    #aba1ca 1.5px 8.5px,
+    #b4a8d6 9.5px 10.5px,
+    #b1a6d5 11.5px,
+    #ada1d2 12.5px,
+    #a397c9 14.5px calc(100% - 3.5px),
+    #9e92c6 calc(100% - 2.5px),
+    #8d80b7 calc(100% - 0.5px)
+  );
+}
+/* The canvas resolves the top sheet and bevels to fractional pixels on HiDPI. */
+@media (min-resolution: 1.5dppx) {
+  body:not([data-p6="3d"]) .rak-buku .slot {
+    --shade: transparent;
+    --foot: linear-gradient(
+      transparent calc(100% - 1px),
+      color-mix(in srgb, var(--c) 70%, #7a6995) calc(100% - 1px)
+        calc(100% - 0.5px),
+      transparent calc(100% - 0.5px)
+    );
+  }
+  body:not([data-p6="3d"]) .rak-buku .buku::after {
+    --paper: linear-gradient(
+      #ede5d040 0.25px,
+      #ede5d0 0.75px,
+      #ede5d040 1.25px
+    );
+    --paper-size: 1.5px;
+    mask-image: linear-gradient(#0000 0.1px, #000 0.75px);
+  }
+  body:not([data-p6="3d"]) .rak-buku .sampul {
+    box-shadow: 0 -0.5px #e7e2e880;
+    background: linear-gradient(
+      #e7e2e8 0 calc(100% - 0.5px),
+      #e7e2e880 calc(100% - 0.5px)
+    );
+  }
+  body:not([data-p6="3d"]) .rak-buku .plank::before {
+    mask-image: linear-gradient(#000a, #000 0.75px);
+  }
+}
+@media (min-width: 761px) and (max-width: 960px) and (max-resolution: 1.49dppx) {
+  body:not([data-p6="3d"]) .rak-buku .slot {
+    --shade: transparent;
+    --foot: linear-gradient(
+      transparent calc(100% - 1px),
+      color-mix(in srgb, var(--c) 44%, #998fc1) calc(100% - 1px)
+    );
+  }
+  body:not([data-p6="3d"]) .rak-buku .plank::before {
+    box-shadow: 0 1px #8c7fb640;
+  }
+  body:not([data-p6="3d"]) .rak-buku .slot::after {
+    mask-image: linear-gradient(transparent, black 1px);
+  }
+  body:not([data-p6="3d"]) .rak-buku .buku::after {
+    mask-image: linear-gradient(transparent, black 1px);
+    --paper: linear-gradient(#ede5d080 0.5px, #ede5d040 1.5px);
+    --paper-size: 2px;
+  }
+  body:not([data-p6="3d"]) .rak-buku .sampul {
+    background: #e7e2e8;
+    box-shadow: none;
+  }
+}
+@media (min-resolution: 1.5dppx) and (max-width: 760px) {
+  body:not([data-p6="3d"]) .rak-buku .slot {
+    --foot: linear-gradient(
+      transparent calc(100% - 1px),
+      color-mix(in srgb, var(--c) 47%, #8577ac) calc(100% - 1px)
+        calc(100% - 0.5px),
+      color-mix(in srgb, var(--c) 10%, #afa6d4) calc(100% - 0.5px)
+    );
+  }
+  body:not([data-p6="3d"]) .rak-buku .sampul {
+    box-shadow:
+      0 -0.5px #e7e2e84d,
+      0 -1px #e7e2e819,
+      0 0.5px #e7e2e826;
+  }
+  body:not([data-p6="3d"]) .rak-buku .buku::after {
+    --paper: linear-gradient(
+      #ede5d070 0.25px,
+      #ede5d09c 0.75px,
+      #ede5d074 1.25px
+    );
+    mask-image: linear-gradient(#0002, black 0.94px);
+  }
+  body:not([data-p6="3d"]) .rak-buku .plank::before {
+    bottom: 0;
+    background: linear-gradient(
+      #6b689a 0.25px,
+      #aba1ca 0.75px 8.6px,
+      #b4a9d6 9.5px 10.25px,
+      #b0a4d4 11.75px,
+      #a397c9 13.95px calc(100% - 5.4px),
+      #988bbf calc(100% - 3.25px),
+      #8e81b7 calc(100% - 2.25px)
+    );
+    mask-image: linear-gradient(
+      black calc(100% - 1.34px),
+      transparent calc(100% - 0.66px)
+    );
+  }
+  body:not([data-p6="3d"]) .rak-buku .slot::after {
+    mask-image: linear-gradient(
+      #0004,
+      #000 1px,
+      #000000fa 3px,
+      #000 calc(100% - 0.65px),
+      #0001
+    );
+  }
+}
+body:not([data-p6="3d"]) .rak-buku .plank h3 {
+  padding: 3px 6px;
+  margin-left: -6px;
+  border-radius: 3px;
+  background: #b4a9d5;
+}

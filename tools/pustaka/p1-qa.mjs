@@ -150,7 +150,14 @@ for (const locale of ["id", "en"]) {
         h1: document.querySelectorAll("h1").length,
         overflow: document.documentElement.scrollWidth - window.innerWidth,
         books: books.map((b) => b.closest("a").dataset.key),
-        colors: books.map((b) => b.dataset.color),
+        colors: books.map((book) => {
+          const cover = getComputedStyle(book, "::after");
+          return {
+            color: cover.getPropertyValue("--c").trim(),
+            background: cover.backgroundColor,
+            paper: cover.backgroundImage.includes("linear-gradient"),
+          };
+        }),
         inside,
         clippedTitles: clipped.length,
         stageName:
@@ -177,9 +184,14 @@ for (const locale of ["id", "en"]) {
       shop.books.join(),
     );
     check(
-      `${tag} book colours set for the 3D pass`,
-      shop.colors.every((c) => /^#[0-9a-f]{6}$/i.test(c)),
-      shop.colors.join(),
+      `${tag} CSS covers have a colour and paper edge without WebGL`,
+      shop.colors.every(
+        ({ color, background, paper }) =>
+          /^#[0-9a-f]{6}$/i.test(color) &&
+          background !== "rgba(0, 0, 0, 0)" &&
+          paper,
+      ),
+      JSON.stringify(shop.colors),
     );
     check(`${tag} chip, cover and time inside each book`, shop.inside);
     check(

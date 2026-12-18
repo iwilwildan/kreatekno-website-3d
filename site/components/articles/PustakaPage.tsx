@@ -196,10 +196,7 @@ function Shelf({ books }: { books: ShelfBook[] }) {
   );
 }
 
-/**
- * One book, cover facing out: category, the rack picture, title, summary and reading time. `data-slot` and
- * `data-color` are for the 3D shelf pass (P4); until then CSS paints the book.
- */
+/** The 3D books served at the desk reuse this cover's SVG via data-key and .sampul-art. */
 function BookSlot({ book }: { book: ShelfBook }) {
   const t = useTranslations("pages.articles");
   return (
@@ -209,7 +206,7 @@ function BookSlot({ book }: { book: ShelfBook }) {
         href={{ pathname: "/artikel/[slug]", params: { slug: book.slug } }}
         data-key={book.key}
       >
-        <span className="buku" data-slot data-kind="article" data-color={book.cover}>
+        <span className="buku">
           <span className="buku-cat">
             <span className="sr-only">{t("category")}: </span>
             {book.category}

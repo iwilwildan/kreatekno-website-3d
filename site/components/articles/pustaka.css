@@ -1,6 +1,4 @@
-/* Pustaka (/artikel): the Kreatekno library. Same room and shelf as the Solusi shop (components/solusi/toko.css)
-   so both pages read as one world; class names of the shelf follow the etalase so the 3D shelf pass can read them
-   in P4. Until the world exists (P1) everything here is the flat CSS version. */
+/* Pustaka: CSS books on the shelf, WebGL for the librarian and the books on the desk. */
 .pustaka-page {
   --card: #fbf4e2;
   --card-line: #e2d5b4;
@@ -389,7 +387,7 @@
 }
 .rak-buku .plank {
   position: absolute;
-  z-index: 2;
+  z-index: 1;
   left: 0;
   right: 0;
   bottom: 0;
@@ -397,10 +395,29 @@
   display: flex;
   align-items: center;
   padding-left: 14px;
-  background: #b4a9d5;
+}
+.rak-buku .plank::before {
+  content: "";
+  position: absolute;
+  inset: -10px 0 1px;
+  border-radius: 4px;
+  z-index: -1;
+  background: linear-gradient(
+    #8983ae 0.5px,
+    #aba1ca 1.5px 8.5px,
+    #b4a8d6 9.5px 10.5px,
+    #b1a6d5 11.5px,
+    #ada1d2 12.5px,
+    #a397c9 14.5px calc(100% - 3.5px),
+    #9e92c6 calc(100% - 2.5px),
+    #8d80b7 calc(100% - 0.5px)
+  );
 }
 .rak-buku .plank h3 {
-  margin: 0;
+  margin: 0 0 0 -6px;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: #b4a9d5;
   font: 700 0.75rem/1 var(--font-body);
   letter-spacing: 0.02em;
   color: var(--color-navy);
@@ -437,8 +454,57 @@
   pointer-events: none;
 }
 .rak-buku .slot {
+  position: relative;
   scroll-snap-align: start;
   min-width: 0;
+}
+/* The contact shadow stays on the shelf while the link lifts. */
+.rak-buku .slot::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(transparent calc(100% - 1px), var(--shade, #17003c33) calc(100% - 1px)),
+    radial-gradient(
+      ellipse 62% 20px at 50% calc(100% + 8.5px),
+      #000000c2 45%,
+      #000000b3 51%,
+      #0000009f 60%,
+      #00000080 68%,
+      #0000004b 81%,
+      transparent 100%
+    );
+  mask-image: linear-gradient(#0003, #000 0.75px);
+  transition: transform 200ms var(--ease-out);
+}
+/* When a book lifts, reveal the shadow behind its bottom edge. */
+.rak-buku .slot::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 5px;
+  height: 6px;
+  pointer-events: none;
+  z-index: 3;
+  background: radial-gradient(ellipse 46.5% 21px at 50% calc(100% + 13.5px), #0008 67%, transparent 95%);
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+@media (hover: hover) {
+  .rak-buku .slot:has(> .buku-link:hover)::before {
+    opacity: 1;
+  }
+  .rak-buku .slot:has(> .buku-link:hover)::after {
+    transform: scaleX(0.75);
+  }
+}
+.rak-buku .slot:has(> .buku-link:focus-visible)::before {
+  opacity: 1;
+}
+.rak-buku .slot:has(> .buku-link:focus-visible)::after {
+  transform: scaleX(0.75);
 }
 .rak-buku .buku-link {
   display: block;
@@ -456,9 +522,46 @@
   width: 216px;
   height: 305px;
   border-radius: 3px 8px 8px 3px;
-  background: var(--c);
-  box-shadow: 0 12px 20px -12px rgba(3, 4, 24, 0.8);
+  background: var(--foot, transparent);
   transition: transform 200ms var(--ease-out);
+}
+/* Boards and page edges project 8 px above the book without moving its contents. */
+.rak-buku .buku::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -8px 0 1px;
+  pointer-events: none;
+  border-radius: 3px;
+  background-color: var(--c);
+  background-image:
+    var(--paper, linear-gradient(#ede5d0bf, #ede5d0bf)),
+    linear-gradient(to right, #ffffff, white calc(100% - 3px), #ececec),
+    linear-gradient(
+      var(--c) 1.5px,
+      transparent 3.5px 5.5px,
+      var(--c) 7.5px 8.5px,
+      transparent 10.5px calc(100% - 2px),
+      #0000001e
+    );
+  background-size:
+    calc(100% - 5px) var(--paper-size, 1px),
+    100% 100%,
+    100% 100%;
+  background-position:
+    left top 6px,
+    center,
+    center;
+  background-repeat: no-repeat;
+  background-blend-mode: normal, multiply, normal;
+  mask-image: linear-gradient(#0009, #000 1.5px);
+}
+/* Approximate the front-face lighting while retaining the original cover
+   colour on browsers without relative RGB support. */
+@supports (color: rgb(from white r g b)) {
+  .rak-buku .buku::after {
+    background-color: rgb(from var(--c) calc(r * 0.89 + 3) calc(g * 0.89 + 1) calc(b * 0.94 + 1));
+  }
 }
 /* spine: a darker band with two binding lines */
 .rak-buku .buku::before {
@@ -526,9 +629,89 @@
   flex-direction: column;
   padding: 8px 10px 10px;
   border-radius: 6px;
-  background: #fffdf6;
+  background: linear-gradient(#e7e2e8 0 calc(100% - 1px), #e7e2e8bf calc(100% - 1px));
+  box-shadow: 0 -1px #e7e2e840;
   color: var(--color-navy);
   overflow: hidden;
+}
+/* Match the original 3D rendering of the top sheet and bevels at fractional pixels on HiDPI. */
+@media (min-resolution: 1.5dppx) {
+  .rak-buku .slot {
+    --shade: transparent;
+    --foot: linear-gradient(
+      transparent calc(100% - 1px),
+      color-mix(in srgb, var(--c) 70%, #7a6995) calc(100% - 1px) calc(100% - 0.5px),
+      transparent calc(100% - 0.5px)
+    );
+  }
+  .rak-buku .buku::after {
+    --paper: linear-gradient(#ede5d040 0.25px, #ede5d0 0.75px, #ede5d040 1.25px);
+    --paper-size: 1.5px;
+    mask-image: linear-gradient(#0000 0.1px, #000 0.75px);
+  }
+  .rak-buku .sampul {
+    box-shadow: 0 -0.5px #e7e2e880;
+    background: linear-gradient(#e7e2e8 0 calc(100% - 0.5px), #e7e2e880 calc(100% - 0.5px));
+  }
+  .rak-buku .plank::before {
+    mask-image: linear-gradient(#000a, #000 0.75px);
+  }
+}
+@media (min-width: 761px) and (max-width: 960px) and (max-resolution: 1.49dppx) {
+  .rak-buku .slot {
+    --shade: transparent;
+    --foot: linear-gradient(transparent calc(100% - 1px), color-mix(in srgb, var(--c) 44%, #998fc1) calc(100% - 1px));
+  }
+  .rak-buku .plank::before {
+    box-shadow: 0 1px #8c7fb640;
+  }
+  .rak-buku .slot::after {
+    mask-image: linear-gradient(transparent, black 1px);
+  }
+  .rak-buku .buku::after {
+    mask-image: linear-gradient(transparent, black 1px);
+    --paper: linear-gradient(#ede5d080 0.5px, #ede5d040 1.5px);
+    --paper-size: 2px;
+  }
+  .rak-buku .sampul {
+    background: #e7e2e8;
+    box-shadow: none;
+  }
+}
+@media (min-resolution: 1.5dppx) and (max-width: 760px) {
+  .rak-buku .slot {
+    --foot: linear-gradient(
+      transparent calc(100% - 1px),
+      color-mix(in srgb, var(--c) 47%, #8577ac) calc(100% - 1px) calc(100% - 0.5px),
+      color-mix(in srgb, var(--c) 10%, #afa6d4) calc(100% - 0.5px)
+    );
+  }
+  .rak-buku .sampul {
+    box-shadow:
+      0 -0.5px #e7e2e84d,
+      0 -1px #e7e2e819,
+      0 0.5px #e7e2e826;
+  }
+  .rak-buku .buku::after {
+    --paper: linear-gradient(#ede5d070 0.25px, #ede5d09c 0.75px, #ede5d074 1.25px);
+    mask-image: linear-gradient(#0002, black 0.94px);
+  }
+  .rak-buku .plank::before {
+    bottom: 0;
+    background: linear-gradient(
+      #6b689a 0.25px,
+      #aba1ca 0.75px 8.6px,
+      #b4a9d6 9.5px 10.25px,
+      #b0a4d4 11.75px,
+      #a397c9 13.95px calc(100% - 5.4px),
+      #988bbf calc(100% - 3.25px),
+      #8e81b7 calc(100% - 2.25px)
+    );
+    mask-image: linear-gradient(black calc(100% - 1.34px), transparent calc(100% - 0.66px));
+  }
+  .rak-buku .slot::after {
+    mask-image: linear-gradient(#0004, #000 1px, #000000fa 3px, #000 calc(100% - 0.65px), #0001);
+  }
 }
 .rak-buku .sampul-art {
   flex: none;
@@ -989,26 +1172,6 @@
   }
 }
 
-/* ---------- 3D (Pustaka P4): the shelf drawn in the canvas, Tanya over the focus view of the desk ---------- */
-/* the books' bodies, page edges, cover pages and planks are drawn by the shelf pass (world/meja/rak.ts) between
-   the room (below the canvas) and the book faces (above it); without 3D the CSS draws them as before */
-.pustaka-world-ready .rak-buku .plank {
-  background: transparent;
-}
-/* the label keeps a chip of the plank's colour, so it stays readable wherever the canvas has not painted */
-.pustaka-world-ready .rak-buku .plank h3 {
-  padding: 3px 6px;
-  margin-left: -6px;
-  border-radius: 3px;
-  background: #b4a9d5;
-}
-.pustaka-world-ready .rak-buku .buku {
-  background: transparent;
-  box-shadow: none;
-}
-.pustaka-world-ready .rak-buku .sampul {
-  background: transparent;
-}
 /* Tanya with the desk: the card on the left of the desk, folded away once Andi serves the books; a result bar
    at the bottom; numbered tags over the books open a summary card; the list of cards is for no 3D only */
 .pustaka-world-ready .tanya-panel .focus-heading {
