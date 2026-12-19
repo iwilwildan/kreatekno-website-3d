@@ -1,5 +1,5 @@
 // 14A QA: Kebijakan Privasi / Privacy Policy. One H1, no sideways scroll, table of contents = every `##` heading and
-// each link lands below the floating header, draft is noindex, canonical + hreflang, JSON-LD, no cookies or browser
+// each link lands below the floating header, final policy is indexable, canonical + hreflang, JSON-LD, no cookies or browser
 // storage (also after switching language), no em dash in visible text, axe on the page, console clean.
 // Usage: BASE=http://localhost:3000 node tools/legal/privasi-qa.mjs <output directory>
 // (screenshots stay in that directory, never in the repo)
@@ -85,7 +85,10 @@ for (const pg of PAGES) {
         tocLinks,
         sideVisible: visible(tocSide),
         foldVisible: visible(tocFold),
-        robots: document.querySelector('meta[name="robots"]')?.content || "",
+        robots: [...document.querySelectorAll('meta[name="robots"]')]
+          .map((meta) => meta.content)
+          .join(","),
+        draft: !!main.querySelector(".legal-draft"),
         canonical: document.querySelector('link[rel="canonical"]')?.href || "",
         hreflang: [
           ...document.querySelectorAll('link[rel="alternate"][hreflang]'),
@@ -123,7 +126,12 @@ for (const pg of PAGES) {
         ? info.sideVisible && !info.foldVisible
         : info.foldVisible && !info.sideVisible,
     );
-    check(`${tag} draft noindex`, /noindex/.test(info.robots), info.robots);
+    check(`${tag} no draft notice`, !info.draft);
+    check(
+      `${tag} final policy indexable`,
+      !/\b(noindex|none)\b/i.test(info.robots),
+      info.robots,
+    );
     check(
       `${tag} canonical`,
       new URL(info.canonical).pathname === pg.path,

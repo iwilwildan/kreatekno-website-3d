@@ -3674,3 +3674,15 @@ Urutan pengerjaan yang diusulkan. Mulai pengukuran HP untuk item 1 sejak awal. K
 
 - Pengguna menyetujui P6.3 dan meminta commit dan push kedua migrasi ke `main`. Cakupan mencakup rak Solusi, Solusi terkait dan Artikel, penghapusan renderer rak bersama, skrip pembanding dan pengujian, serta dokumentasi.
 - Sebelum commit, HEAD lokal dan `origin/main` sama di `2a2694c`. Berkas lain di luar migrasi dan screenshot lokal dikecualikan. Hasil deploy produksi belum diperiksa.
+
+### 2026-12-19 (Pemeriksaan redaksi Kebijakan Privasi)
+
+- Halaman publik ID dan EN merespons HTTP 200. Keduanya menampilkan tanggal berlaku 22 November 2026 sekaligus catatan bahwa kebijakan belum berlaku. Email dan alamat sudah tampil lengkap. Tidak ditemukan penanda sementara lain pada teks halaman.
+- Ringkasan perlu membedakan data yang dikirim saat menghubungi tim dari statistik kunjungan dan catatan server. Status `draft` di MDX mengatur catatan dan `noindex` pada kedua bahasa. Sitemap mengikuti status ID.
+- Hanya pemeriksaan redaksi. Belum ada konfirmasi status final atau tanggal berlaku dari tim. Isi halaman dan pengaturan publikasi tidak diubah.
+
+### 2026-12-19 (Finalisasi Kebijakan Privasi ID dan EN)
+
+- Atas persetujuan pengguna, kedua dokumen berstatus `final`. Catatan draf tidak lagi tampil. Poin kedua ringkasan menjelaskan informasi yang diberikan saat menghubungi tim. Tanggal berlaku tetap 22 November 2026 dan tanggal pembaruan menjadi 19 Desember 2026.
+- Tes privasi kini memastikan catatan draf dan larangan indeks tidak muncul. Kedua URL masuk sitemap. Build lokal 75 halaman, typecheck, ESLint, Prettier dan Playwright 170/170 lulus di localhost pada lima ukuran layar per bahasa. Tampilan HP ID dan desktop EN diperiksa secara visual.
+- Pengguna menyetujui commit dan push ke `main` untuk kedua dokumen, tes privasi dan log terkait. Sebelum commit, isi perubahan sudah diperiksa. Hasil deploy produksi belum diperiksa.
