@@ -8,15 +8,14 @@ import { COMPANY, SITE_URL } from "./site";
 export type StaticPathname = Exclude<Pathname, `${string}[slug]`>;
 
 export function absoluteUrl(locale: Locale, href: StaticPathname) {
-  const path = getPathname({ locale, href });
-  return SITE_URL + (path === "/" ? "" : path);
+  return SITE_URL + getPathname({ locale, href });
 }
 
-/** Canonical URL plus hreflang alternates for every locale (and x-default → Indonesian). */
+/** The home page has a country selector at the root. Other pages default to Indonesian. */
 export function alternates(locale: Locale, href: StaticPathname): Metadata["alternates"] {
   const languages: Record<string, string> = {};
   for (const l of routing.locales) languages[l] = absoluteUrl(l, href);
-  languages["x-default"] = absoluteUrl(routing.defaultLocale, href);
+  languages["x-default"] = href === "/" ? SITE_URL : absoluteUrl(routing.defaultLocale, href);
   return { canonical: absoluteUrl(locale, href), languages };
 }
 

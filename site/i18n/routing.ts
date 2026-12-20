@@ -3,12 +3,11 @@ import { defineRouting } from "next-intl/routing";
 export const routing = defineRouting({
   locales: ["id", "en"],
   defaultLocale: "id",
-  // Indonesian lives at "/", English under "/en".
+  // Only the home page uses a prefix for both languages (see proxy.ts).
   localePrefix: "as-needed",
-  // "/" is always Indonesian; visitors switch language with the toggle.
+  // Explicit URLs win over browser preferences. Only "/" uses the visitor's country.
   localeDetection: false,
-  // Without locale detection next-intl never reads its NEXT_LOCALE cookie, so it isn't set at all: the privacy
-  // policy says the site sets no cookies (tahap 14A).
+  // A language choice lives in the URL, never in a cookie.
   localeCookie: false,
   pathnames: {
     "/": "/",
