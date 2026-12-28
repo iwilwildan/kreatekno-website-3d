@@ -682,6 +682,12 @@
     font-size: max(14px, 7.6cqw);
     line-height: 1.45;
   }
+  @media (max-aspect-ratio: 1/1) {
+    /* Leave room for the 44px take navigation beside the expanded answer. */
+    .note-a {
+      padding-right: max(8cqw, 52px);
+    }
+  }
   .note-x {
     top: 6cqh;
     right: 6cqw;

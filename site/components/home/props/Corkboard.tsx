@@ -41,7 +41,7 @@ export async function Corkboard() {
             suppressHydrationWarning
           >
             <figure>
-              {/* the photo's place on the polaroid (covers the printed grey of the 3D card) */}
+              {/* The caption gives the person's name, role and business. Keep the portrait decorative. */}
               <div className="polaroid-photo">
                 <Image src={it.photo} alt="" fill unoptimized style={{ objectPosition: it.photoPosition }} />
               </div>

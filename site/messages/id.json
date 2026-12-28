@@ -327,7 +327,7 @@
         },
         {
           "q": "Bisa ketemu langsung?",
-          "a": "Bisa. Kami berbasis di Pekanbaru dan senang datang ke tempat usahamu."
+          "a": "Bisa. Kami berbasis di Pekanbaru. Buat janji dulu lewat chat, ya."
         }
       ]
     },
@@ -665,7 +665,7 @@
       },
       "office": {
         "title": "Kantor kami",
-        "body": "Mampir untuk ngobrol, atau atur jadwal dulu lewat chat supaya kami siap menyambutmu.",
+        "body": "Sebelum datang ke kantor, hubungi kami lewat chat untuk membuat janji.",
         "address": "Alamat"
       },
       "cta": {

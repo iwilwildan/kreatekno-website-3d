@@ -15,12 +15,15 @@ import {
   X,
 } from "@phosphor-icons/react/ssr";
 import type { Icon } from "@phosphor-icons/react";
+import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
+import { JsonLd } from "@/components/JsonLd";
 import { storyFor } from "@/content/solusi/cerita";
 import { detailLabels } from "@/content/solusi/detail-copy";
 import type { Solusi, SolusiLocale } from "@/content/solusi/schema";
 import { APPS, INDUSTRI, STATUS, TIM } from "@/content/solusi/taksonomi";
 import { Link } from "@/i18n/navigation";
+import { absoluteUrl, breadcrumbJsonLd, solutionUrl } from "@/lib/seo";
 import { detailMessage } from "@/lib/solusi/pesan";
 import { related } from "@/lib/solusi/related";
 import { waHref } from "@/lib/wa";
@@ -58,7 +61,9 @@ const APP_ICONS: Record<string, Icon> = {
   TelegramLogo,
 };
 
-export function SolutionDetail({ solution, locale }: { solution: Solusi; locale: SolusiLocale }) {
+export async function SolutionDetail({ solution, locale }: { solution: Solusi; locale: SolusiLocale }) {
+  const t = await getTranslations();
+  const solutionsTitle = t("pages.solutions.title");
   const labels = detailLabels(locale);
   const copy = locale === "en" && solution.en ? solution.en : solution.id;
   const story = storyFor(solution.slug, locale);
@@ -84,16 +89,20 @@ export function SolutionDetail({ solution, locale }: { solution: Solusi; locale:
   };
 
   return (
-    <main className="solusi-page solusi-detail">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJson).replace(/</g, "\\u003c") }}
+    <article className="solusi-page solusi-detail">
+      <JsonLd data={faqJson} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: t("legal.home"), url: absoluteUrl(locale, "/") },
+          { name: solutionsTitle, url: absoluteUrl(locale, "/solusi") },
+          { name: copy.title, url: solutionUrl(locale, solution.slug) },
+        ])}
       />
       <section className="detail-hero">
         <div className="detail-inner detail-hero-grid">
           <div className="detail-hero-title">
             <nav className="detail-crumb" aria-label={labels.location}>
-              <Link href="/solusi">Solusi</Link>
+              <Link href="/solusi">{solutionsTitle}</Link>
               <span aria-hidden>/</span>
               <span>{industries[0]?.label[locale]}</span>
             </nav>
@@ -215,8 +224,8 @@ export function SolutionDetail({ solution, locale }: { solution: Solusi; locale:
           </section>
           <section className="detail-section is-wide">
             <p className="detail-eyebrow">{labels.compareEyebrow}</p>
-            <h2>{labels.compareTitle}</h2>
-            <div className="detail-table-wrap">
+            <h2 id="comparison-title">{labels.compareTitle}</h2>
+            <div className="detail-table-wrap" role="region" aria-labelledby="comparison-title" tabIndex={0}>
               <table>
                 <thead>
                   <tr>
@@ -320,6 +329,6 @@ export function SolutionDetail({ solution, locale }: { solution: Solusi; locale:
         />
       </section>
       <KontakModal />
-    </main>
+    </article>
   );
 }

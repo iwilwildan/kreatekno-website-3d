@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale, type Pathname } from "@/i18n/routing";
 import { ARTICLE_SLUGS, type ArticleKey } from "@/content/articles/slugs";
-import { COMPANY, SITE_URL } from "./site";
+import { COMPANY, CONTACT_EMAIL, SITE_URL, WA_NUMBER } from "./site";
 
 /** Pages without a dynamic segment. */
 export type StaticPathname = Exclude<Pathname, `${string}[slug]`>;
@@ -11,11 +11,10 @@ export function absoluteUrl(locale: Locale, href: StaticPathname) {
   return SITE_URL + getPathname({ locale, href });
 }
 
-/** The home page has a country selector at the root. Other pages default to Indonesian. */
 export function alternates(locale: Locale, href: StaticPathname): Metadata["alternates"] {
   const languages: Record<string, string> = {};
   for (const l of routing.locales) languages[l] = absoluteUrl(l, href);
-  languages["x-default"] = href === "/" ? SITE_URL : absoluteUrl(routing.defaultLocale, href);
+  languages["x-default"] = languages[routing.defaultLocale];
   return { canonical: absoluteUrl(locale, href), languages };
 }
 
@@ -90,37 +89,28 @@ export function solutionDetailMetadata({
   };
 }
 
-/** Organization + ProfessionalService, rendered on every page. */
-export function organizationJsonLd(locale: Locale, description: string) {
+/** The address identifies the company. In-person meetings are by appointment. */
+export function organizationJsonLd(description: string) {
   const sameAs = Object.values(COMPANY.social).filter(Boolean);
   return {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": `${SITE_URL}/#organization`,
-        name: COMPANY.name,
-        legalName: COMPANY.legalName,
-        slogan: COMPANY.slogan,
-        url: SITE_URL,
-        logo: SITE_URL + COMPANY.logo,
-        ...(sameAs.length ? { sameAs } : {}),
-      },
-      {
-        "@type": "ProfessionalService",
-        "@id": `${SITE_URL}/#business`,
-        name: COMPANY.name,
-        description,
-        url: absoluteUrl(locale, "/"),
-        image: SITE_URL + COMPANY.logo,
-        parentOrganization: { "@id": `${SITE_URL}/#organization` },
-        address: {
-          "@type": "PostalAddress",
-          ...Object.fromEntries(Object.entries(COMPANY.address).filter(([, v]) => v)),
-        },
-        areaServed: { "@type": "Country", name: "Indonesia" },
-      },
-    ],
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: COMPANY.name,
+    legalName: COMPANY.legalName,
+    slogan: COMPANY.slogan,
+    description,
+    url: absoluteUrl(routing.defaultLocale, "/"),
+    logo: SITE_URL + COMPANY.logo,
+    image: SITE_URL + COMPANY.logo,
+    telephone: `+${WA_NUMBER}`,
+    email: CONTACT_EMAIL,
+    address: {
+      "@type": "PostalAddress",
+      ...Object.fromEntries(Object.entries(COMPANY.address).filter(([, v]) => v)),
+    },
+    areaServed: { "@type": "Country", name: "Indonesia" },
+    ...(sameAs.length ? { sameAs } : {}),
   };
 }
 

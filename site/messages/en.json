@@ -327,7 +327,7 @@
         },
         {
           "q": "Can we meet in person?",
-          "a": "Yes. We're based in Pekanbaru and happy to visit your business."
+          "a": "Yes. We're based in Pekanbaru. Please message us first to arrange a meeting."
         }
       ]
     },
@@ -665,7 +665,7 @@
       },
       "office": {
         "title": "Our office",
-        "body": "Drop by for a chat, or set a time by chat first so we are ready to welcome you.",
+        "body": "Please message us to book an appointment before visiting our office.",
         "address": "Address"
       },
       "cta": {

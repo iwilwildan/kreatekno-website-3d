@@ -15,7 +15,7 @@ export const onboardingKlien: Solusi = {
   metricsKind: "example",
   id: {
     title: "Klien baru disambut di hari yang sama dengan deal",
-    seoTitle: "Onboarding Klien Otomatis: Email Sambutan dan Rapat Awal | Kreatekno",
+    seoTitle: "Onboarding Klien Baru Otomatis dengan AI | Kreatekno",
     seoDescription:
       "Setelah deal tercatat, AI menyiapkan email sambutan, checklist sesuai paket, dan usulan rapat awal dari slot kosong kalender. Staf mengecek sebelum mengirim.",
     question: "Bagaimana memastikan setiap klien baru tahu langkah berikutnya setelah deal?",
@@ -92,6 +92,8 @@ export const onboardingKlien: Solusi = {
   },
   en: {
     title: "New clients welcomed right after the deal",
+    seoDescription:
+      "When a deal is recorded, AI prepares a welcome email, a checklist and a kickoff time. Your staff review everything before it is sent.",
     question: "How can every new client know the next step as soon as the deal is signed?",
     result: "Welcome, checklist, and kickoff invite sent the same day",
     summary:

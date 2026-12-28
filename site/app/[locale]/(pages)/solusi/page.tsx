@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { JsonLd } from "@/components/JsonLd";
 import { SolusiPage } from "@/components/solusi/SolusiPage";
-import { pageMetadata } from "@/lib/seo";
+import { absoluteUrl, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("meta.solutions");
@@ -14,5 +15,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SolutionsPage() {
-  return <SolusiPage />;
+  const locale = await getLocale();
+  const t = await getTranslations();
+  return (
+    <>
+      <SolusiPage />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: t("legal.home"), url: absoluteUrl(locale, "/") },
+          { name: t("pages.solutions.title"), url: absoluteUrl(locale, "/solusi") },
+        ])}
+      />
+    </>
+  );
 }

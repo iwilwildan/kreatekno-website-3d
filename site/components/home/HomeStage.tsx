@@ -152,10 +152,12 @@ export async function HomeStage() {
           </>
         }
         headline={
-          <h1 id="h-hero">
-            <span className="hero-kicker">{t("kicker")}</span>
-            <span className="hero-title">{t("headline")}</span>
-          </h1>
+          <div>
+            <p className="hero-kicker">{t("kicker")}</p>
+            <h1 id="h-hero" className="hero-title">
+              {t("headline")}
+            </h1>
+          </div>
         }
         body={
           <>

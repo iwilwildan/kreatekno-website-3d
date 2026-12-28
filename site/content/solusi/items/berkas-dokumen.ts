@@ -16,7 +16,7 @@ export const berkasDokumen: Solusi = {
   metricsKind: "example",
   id: {
     title: "Berkas dokumen pelanggan dirapikan otomatis",
-    seoTitle: "Kumpulkan Dokumen Pelanggan dari WhatsApp ke Google Drive | Kreatekno",
+    seoTitle: "Kumpulkan Dokumen dari WhatsApp ke Drive | Kreatekno",
     seoDescription:
       "Foto dan PDF dari WhatsApp tersimpan per pelanggan di Google Drive, isinya dibaca, dan kelengkapan tercatat di tabel. Dokumen buram diminta kirim ulang.",
     question: "Bagaimana mengumpulkan dokumen pelanggan dari chat tanpa berantakan?",
@@ -92,6 +92,8 @@ export const berkasDokumen: Solusi = {
   },
   en: {
     title: "Customer documents organised automatically",
+    seoDescription:
+      "Customer photos and PDFs sent by chat are saved to the right folder, read by AI and checked for missing or unclear documents.",
     question: "How can a business collect customer documents from chat without the mess?",
     result: "Complete, tidy files for each customer",
     summary:

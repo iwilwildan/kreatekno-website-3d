@@ -91,6 +91,8 @@ export const ulasanPelanggan: Solusi = {
   },
   en: {
     title: "Customer complaints gathered in one place",
+    seoDescription:
+      "Customer feedback from forms, chat and email is collected in one table, with a weekly summary of top complaints and praise for the owner.",
     question: "How can an owner know which customer complaints come up most often?",
     result: "The owner sees complaint patterns every week",
     summary:

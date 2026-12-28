@@ -2,8 +2,8 @@
 // per-language slugs, canonical + hreflang to the translated slug, JSON-LD BlogPosting + BreadcrumbList, Open Graph
 // image renders, drop cap, full-bleed bands, reading progress fills, related solutions and "read next" resolve,
 // WhatsApp CTA per article, no em dash or platform names in the text, language switch keeps the article, the other
-// language's slug is a 404, the Home rack links each book to its article, axe, no cookies, console clean.
-// Usage: BASE=http://localhost:3000 node tools/legal/artikel-qa.mjs <output directory>
+// language's slug redirects permanently, the Home rack links each book to its article, axe, no cookies, console clean.
+// Usage: BASE=http://localhost:3000 node tools/legal/artikel-qa.mjs [output directory]
 // (screenshots stay in that directory, never in the repo)
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,8 +13,7 @@ import { launch } from "../render/lib.mjs";
 
 const base = process.env.BASE || "http://localhost:3000";
 const out = process.argv[2];
-if (!out) throw new Error("Pass an output directory");
-mkdirSync(out, { recursive: true });
+if (out) mkdirSync(out, { recursive: true });
 const AXE = readFileSync(
   fileURLToPath(
     new URL("../../site/node_modules/axe-core/axe.min.js", import.meta.url),
@@ -123,7 +122,7 @@ for (const locale of ["id", "en"]) {
       `${tag} no cookies`,
       info.cookie === "" && (await context.cookies()).length === 0,
     );
-    if (viewport.width === 375 || viewport.width === 1440) {
+    if (out && (viewport.width === 375 || viewport.width === 1440)) {
       await page.screenshot({
         path: join(out, `list-${locale}-${viewport.width}.png`),
         fullPage: true,
@@ -301,8 +300,8 @@ for (const locale of ["id", "en"]) {
       );
 
       if (
-        viewport.width === 1440 ||
-        (viewport.width === 375 && key === "admin")
+        out &&
+        (viewport.width === 1440 || (viewport.width === 375 && key === "admin"))
       ) {
         await page.evaluate(() => window.scrollTo(0, 0));
         await wait(200);
@@ -316,22 +315,26 @@ for (const locale of ["id", "en"]) {
         // related, next and Open Graph image resolve
         for (const p of [...info.related, ...info.next])
           check(`${tag} link ${p}`, (await status(p)) === 200);
-        // og:image points at the production origin; ask this server for the same path (ID follows a 307)
+        // The internal locale and article folder are part of the generated image URL.
         const ogUrl = new URL(info.og);
-        const og = await fetch(base + ogUrl.pathname + ogUrl.search);
+        const og = await fetch(base + ogUrl.pathname + ogUrl.search, {
+          redirect: "manual",
+        });
         check(
           `${tag} og image`,
           og.status === 200 && og.headers.get("content-type") === "image/png",
           `${new URL(info.og).pathname} ${og.status}`,
         );
-        // the slug in the other language is a 404 under this language
+        // Mixed-language URLs go straight to the canonical article in the folder's language.
         const wrong =
           locale === "id"
             ? `/artikel/${SLUGS[key].en}`
             : `/en/articles/${SLUGS[key].id}`;
+        const redirect = await fetch(base + wrong, { redirect: "manual" });
         check(
-          `${tag} other-language slug 404`,
-          (await status(wrong)) === 404,
+          `${tag} other-language slug 308`,
+          redirect.status === 308 &&
+            new URL(redirect.headers.get("location"), base).href === base + url,
           wrong,
         );
         // language switch keeps the article
@@ -421,7 +424,8 @@ for (const locale of ["id", "en"]) {
 }
 
 await browser.close();
-writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));
+if (out)
+  writeFileSync(join(out, "report.json"), JSON.stringify(report, null, 2));
 const failed = report.checks.filter((c) => !c.ok);
 console.log(
   `${report.checks.length - failed.length}/${report.checks.length} passed`,

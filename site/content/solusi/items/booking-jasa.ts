@@ -14,7 +14,7 @@ export const bookingJasa: Solusi = {
   metricsKind: "example",
   id: {
     title: "Pelanggan booking jasa lewat chat, jadwal tercatat sendiri",
-    seoTitle: "Chatbot WhatsApp untuk Booking Jasa dan Jadwal Otomatis | Kreatekno",
+    seoTitle: "Chatbot WhatsApp untuk Booking Jasa | Kreatekno",
     seoDescription:
       "Pelanggan bertanya harga dan memilih jam kosong lewat WhatsApp, lalu booking tercatat di jadwal. Perubahan diputuskan staf, dan staf bisa ambil alih chat.",
     question: "Bagaimana usaha jasa menerima booking dari chat tanpa staf berjaga terus?",
@@ -138,6 +138,8 @@ export const bookingJasa: Solusi = {
   },
   en: {
     title: "Service bookings straight from customer chats",
+    seoDescription:
+      "Customers ask prices and book free time slots on WhatsApp. Bookings go into your schedule, while your staff approve changes and cancellations.",
     question: "How can a service business take WhatsApp bookings without an admin on standby?",
     result: "Bookings confirmed without waiting for an admin",
     summary: "Customers pick a free time in the chat, and the booking lands in your team schedule automatically.",

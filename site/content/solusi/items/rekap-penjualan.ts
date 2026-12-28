@@ -91,6 +91,8 @@ export const rekapPenjualan: Solusi = {
   },
   en: {
     title: "Daily sales recap without manual counting",
+    seoDescription:
+      "Daily sales are totalled and compared with yesterday and last week, then sent to the owner’s phone as a short, clear recap.",
     question: "How can an owner get a daily sales recap without counting it themselves?",
     result: "Sales figures reach the owner's phone every night",
     summary: "Every night the owner receives a sales recap: total, top products and a comparison with earlier days.",

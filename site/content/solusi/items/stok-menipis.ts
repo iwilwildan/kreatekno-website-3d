@@ -87,6 +87,8 @@ export const stokMenipis: Solusi = {
   },
   en: {
     title: "Low-stock alerts before items run out",
+    seoDescription:
+      "Record stock in and out through a short form. Purchasing staff get an alert when an item falls below the minimum level you set.",
     question: "How can a business know stock will run out before it is too late to reorder?",
     result: "Low-stock alerts for reordering",
     summary: "Stock updates as goods move. Purchasing staff get an alert when stock falls below the minimum.",

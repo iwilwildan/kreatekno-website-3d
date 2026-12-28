@@ -91,6 +91,9 @@ export const fakturPemasok: Solusi = {
   },
   en: {
     title: "Supplier invoices recorded and checked before payment",
+    seoTitle: "Automated Supplier Invoice Checks | Kreatekno",
+    seoDescription:
+      "AI reads supplier invoices, compares prices with your agreed list and flags differences. The owner approves or rejects payment in one tap.",
     question: "How can a business record supplier invoices without retyping them or paying the wrong amount?",
     result: "Price differences are caught before an invoice is paid",
     summary: "Invoices from email or a folder are read, checked against supplier prices, then wait for owner approval.",

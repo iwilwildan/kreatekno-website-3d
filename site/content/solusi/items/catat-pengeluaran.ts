@@ -98,6 +98,8 @@ export const catatPengeluaran: Solusi = {
   },
   en: {
     title: "Receipts recorded with a single photo",
+    seoDescription:
+      "Send a receipt photo, text or voice note and AI records the shop, date, total and category. The owner gets a spending recap every morning.",
     question: "How can a business record its spending without retyping every receipt?",
     result: "Every receipt is recorded the same day, with its category",
     summary: "Send a receipt photo or voice note in chat, and the shop, date, total and category are recorded.",

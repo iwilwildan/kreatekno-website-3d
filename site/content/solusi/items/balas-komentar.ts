@@ -98,6 +98,8 @@ export const balasKomentar: Solusi = {
   },
   en: {
     title: 'No "how much?" comment goes unanswered',
+    seoDescription:
+      "Instagram comments asking about price get a short reply and one private message with your catalog. Your staff handle the rest.",
     question: "How can a business answer every buyer's comment on social media without missing one?",
     result: "Everyone who asks in the comments gets the details",
     summary:

@@ -62,7 +62,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           <Header />
           {children}
         </NextIntlClientProvider>
-        <JsonLd data={organizationJsonLd(locale, tMeta("home.description"))} />
+        <JsonLd data={organizationJsonLd(tMeta("home.description"))} />
         <Analytics />
       </body>
     </html>

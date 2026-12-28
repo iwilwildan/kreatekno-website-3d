@@ -3,9 +3,8 @@ import { defineRouting } from "next-intl/routing";
 export const routing = defineRouting({
   locales: ["id", "en"],
   defaultLocale: "id",
-  // Only the home page uses a prefix for both languages (see proxy.ts).
   localePrefix: "as-needed",
-  // Explicit URLs win over browser preferences. Only "/" uses the visitor's country.
+  // The URL alone determines the language, including at the root.
   localeDetection: false,
   // A language choice lives in the URL, never in a cookie.
   localeCookie: false,

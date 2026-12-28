@@ -99,6 +99,8 @@ export const pengingatTagihan: Solusi = {
   },
   en: {
     title: "Due invoices reminded automatically",
+    seoDescription:
+      "Unpaid invoices are checked every morning. Customers get reminders before, on and after the due date, and late cases go to the owner.",
     question: "How can a business remind customers about invoices without feeling awkward?",
     result: "Payments arrive on time without manual chasing",
     summary:

@@ -35,13 +35,18 @@ export function LangSwitch({ tone = "light", className = "" }: { tone?: "light" 
   // Article slugs differ per language (content/articles/slugs.ts). The article is recognised by its slug, because
   // during prerendering usePathname gives the concrete path ("/artikel/admin-…") instead of "/artikel/[slug]".
   const articleKey = typeof params.slug === "string" ? articleKeyOf(locale, params.slug) : undefined;
-  const hrefFor = (l: Locale) =>
-    articleKey
-      ? getPathname({
-          locale: l,
-          href: { pathname: "/artikel/[slug]", params: { slug: ARTICLE_SLUGS[articleKey][l] } },
-        })
-      : `${getPathname({ locale: l, href: { pathname, params } as never })}${solutionSuffix}`;
+  const hrefFor = (l: Locale) => {
+    if (articleKey) {
+      return getPathname({
+        locale: l,
+        href: { pathname: "/artikel/[slug]", params: { slug: ARTICLE_SLUGS[articleKey][l] } },
+      });
+    }
+    if (typeof params.slug === "string" && pathname.startsWith("/solusi/")) {
+      return getPathname({ locale: l, href: { pathname: "/solusi/[slug]", params: { slug: params.slug } } });
+    }
+    return `${getPathname({ locale: l, href: { pathname, params } as never })}${solutionSuffix}`;
+  };
 
   const track = tone === "dark" ? "bg-white/10" : "bg-navy/7";
   const idle = tone === "dark" ? "text-on-night-muted hover:text-on-night" : "text-muted hover:text-navy";

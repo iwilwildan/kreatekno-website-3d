@@ -16,7 +16,7 @@ export const followupProspek: Solusi = {
   metricsKind: "example",
   id: {
     title: "Calon pembeli properti tidak lagi lupa di-follow-up",
-    seoTitle: "Follow-up Prospek Properti Otomatis dengan Draf Pesan AI | Kreatekno",
+    seoTitle: "Follow-up Prospek Properti Otomatis | Kreatekno",
     seoDescription:
       "Setiap pagi, prospek properti yang diam lebih dari tiga hari dipilih dari tabel, lalu AI menulis draf pesan dari chat terakhirnya untuk dikirim staf marketing.",
     question: "Bagaimana staf marketing properti menindaklanjuti setiap calon pembeli tepat waktu?",
@@ -128,6 +128,9 @@ export const followupProspek: Solusi = {
   },
   en: {
     title: "Property buyers are no longer forgotten after the first chat",
+    seoTitle: "Automated Property Lead Follow-Up | Kreatekno",
+    seoDescription:
+      "Property leads that go quiet for over three days are found each morning, with an AI-drafted message ready for your marketing team to send.",
     question: "How can a property marketing team follow up every prospective buyer on time?",
     result: "Every morning the team knows who to contact and already has a draft message",
     summary:

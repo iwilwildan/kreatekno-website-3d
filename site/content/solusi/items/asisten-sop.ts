@@ -96,6 +96,8 @@ export const asistenSop: Solusi = {
   },
   en: {
     title: "New staff find SOP answers on their own",
+    seoDescription:
+      "Staff get answers in chat with the source SOP named. If the SOPs don’t cover a question, the assistant tells staff who to contact.",
     question: "How can new staff understand the SOPs without asking their supervisor again and again?",
     result: "Supervisors stop answering the same questions",
     summary: "Staff ask in chat in everyday language and get answers from your SOPs, with the source section named.",

@@ -7,7 +7,7 @@ import { ARTICLE_KEYS, ARTICLE_SLUGS, articleKeyOf } from "@/content/articles/sl
 import type { Locale } from "@/i18n/routing";
 import { articleMetadata } from "@/lib/seo";
 
-// Each language has its own slugs (content/articles/slugs.ts); a slug from the other language is a 404.
+// Only canonical slugs are built. next.config.ts redirects known cross-language aliases.
 export async function generateStaticParams({ params }: { params: { locale: string } }) {
   const locale = params.locale as Locale;
   return ARTICLE_KEYS.map((key) => ({ slug: ARTICLE_SLUGS[key][locale] }));

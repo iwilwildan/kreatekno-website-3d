@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return solutionDetailMetadata({
     locale,
     slug,
-    title: copy.seoTitle ?? `${copy.title} | Kreatekno Solusi`,
+    title: copy.seoTitle ?? `${copy.title} | Kreatekno`,
     description: copy.seoDescription ?? (copy.answer || catalog.summary),
   });
 }

@@ -99,6 +99,9 @@ export const layananSdm: Solusi = {
   },
   en: {
     title: "Leave requests and staff questions answered in chat",
+    seoTitle: "HR Assistant for Leave and Policy Questions | Kreatekno",
+    seoDescription:
+      "Employees request leave or ask about company policy in chat. Balances are checked, managers approve with a button, and HR gets the rest.",
     question: "How can an HR team handle leave and policy questions without answering the same things again and again?",
     result: "Quick answers, and leave approved by managers with one tap",
     summary: "Employees request leave or ask about rules in chat. Leave balance is checked and the manager decides.",

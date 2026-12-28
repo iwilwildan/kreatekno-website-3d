@@ -16,7 +16,7 @@ export const csKlinik: Solusi = {
   metricsKind: "example",
   id: {
     title: "Pertanyaan pasien terjawab di luar jam kerja",
-    seoTitle: "Chatbot WhatsApp Klinik untuk Chat Pasien di Luar Jam Kerja | Kreatekno",
+    seoTitle: "Chatbot WhatsApp Klinik Aktif 24 Jam | Kreatekno",
     seoDescription:
       "AI membalas chat WhatsApp pasien kapan saja. Harga dari tabel layanan, jadwal kosong seminggu ke depan, janji temu ke kalender. Pertanyaan medis diteruskan ke staf.",
     question: "Bagaimana klinik menjawab chat pasien di malam hari tanpa menambah karyawan?",
@@ -128,6 +128,8 @@ export const csKlinik: Solusi = {
   },
   en: {
     title: "Patient questions answered after hours",
+    seoDescription:
+      "AI answers clinic chats day and night, shares prices and books visits. The proposed workflow sends medical questions to clinic staff.",
     question: "How can a clinic answer patient chats at night without adding staff?",
     result: "Patient chats are answered at any hour, and appointments are lined up before the clinic opens",
     summary:

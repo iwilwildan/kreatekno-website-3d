@@ -126,6 +126,9 @@ export const risetKonten: Solusi = {
   },
   en: {
     title: "Automatic content research from social media trends",
+    seoTitle: "Automated Content Research with AI | Kreatekno",
+    seoDescription:
+      "Twice a day, AI researches a topic from social media trends and gives your team audience complaints and content angles to approve or skip.",
     question: "How can a marketing team know what its audience is talking about without manual research?",
     result: "Content research ready every morning and evening",
     summary:

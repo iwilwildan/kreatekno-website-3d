@@ -90,6 +90,8 @@ export const carouselKonten: Solusi = {
   },
   en: {
     title: "A content carousel from one topic",
+    seoDescription:
+      "Enter one topic and AI drafts a full carousel with slides, branded images and a caption, ready for your team to check before posting.",
     question: "How can a business make social media carousels faster without a designer?",
     result: "A carousel draft with its caption, ready to check",
     summary: "Write one topic in a table, and slides with a caption are made on your brand frame for checking.",

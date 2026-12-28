@@ -121,6 +121,9 @@ export const orderGrup: Solusi = {
   },
   en: {
     title: "Group-chat orders captured automatically in Google Sheets",
+    seoTitle: "WhatsApp Group Orders to Google Sheets | Kreatekno",
+    seoDescription:
+      "Sales orders sent in your WhatsApp group are recorded in Google Sheets and confirmed in the chat, with a nightly recap for the owner.",
     question: "How can orders from a WhatsApp group be captured automatically?",
     result: "Orders are captured without retyping",
     summary: "Orders shared in WhatsApp are captured in Google Sheets, with a nightly recap for the owner.",

@@ -2,7 +2,7 @@
 
 import { X } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export type Testimonial = {
   quote: string;
@@ -26,18 +26,21 @@ type Props = {
  */
 export function TestimonialStory({ items, closeLabel }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const close = useRef<HTMLButtonElement>(null);
-  const trigger = useRef<HTMLElement | null>(null);
-  const [index, setIndex] = useState(0);
+  const [selection, setSelection] = useState<{ story: Testimonial; trigger: HTMLElement } | null>(null);
+  const it = selection?.story;
+
+  // showModal moves focus immediately. The selected name must already be in the DOM.
+  useLayoutEffect(() => {
+    if (selection) dialog.current?.showModal();
+  }, [selection]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const target = (e.target as HTMLElement).closest<HTMLElement>("[data-story]");
       if (!target) return;
-      trigger.current = target;
-      setIndex(Number(target.dataset.story) || 0);
-      dialog.current?.showModal();
-      requestAnimationFrame(() => close.current?.focus());
+      const story = items[Number(target.dataset.story)];
+      if (!story) return;
+      setSelection({ story, trigger: target });
     };
     const onScroll = () => {
       if (dialog.current?.open) dialog.current.close();
@@ -48,21 +51,25 @@ export function TestimonialStory({ items, closeLabel }: Props) {
       document.removeEventListener("click", onClick);
       removeEventListener("scroll", onScroll);
     };
-  }, []);
+  }, [items]);
 
-  const it = items[index];
   return (
     <dialog
       ref={dialog}
       className="story-dialog"
       aria-labelledby="story-name"
-      onClose={() => trigger.current?.focus({ preventScroll: true })}
+      onClose={(e) => {
+        // The native close event can arrive after focus moved or a new story opened.
+        if (e.currentTarget.open) return;
+        if (document.activeElement === document.body) selection?.trigger.focus({ preventScroll: true });
+        setSelection(null);
+      }}
       onClick={(e) => {
         if (e.target === dialog.current) dialog.current.close();
       }}
     >
       <div className="story-card">
-        <button ref={close} type="button" className="story-close" onClick={() => dialog.current?.close()}>
+        <button type="button" className="story-close" onClick={() => dialog.current?.close()}>
           <X aria-hidden weight="bold" />
           <span className="sr-only">{closeLabel}</span>
         </button>
